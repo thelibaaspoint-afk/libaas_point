@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LIBAAS Business Tracker — Synchronized Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-active {
+      color: #059669;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-24 md:pb-10">
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">L</div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">LIBAAS Business Tracker</h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Inventory, Margins &amp; Daily Returns • <span id="syncBadgeText" class="text-emerald-600 font-medium">Synced</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenReport" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Daily Report</span>
+          <span class="sm:hidden">Report</span>
+        </button>
+        <button id="btnQuickAddHeader" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold shadow-sm transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>Add</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop/Tablet Tab Bar -->
+    <div class="hidden md:block border-t border-slate-100 bg-white">
+      <div class="max-w-5xl mx-auto px-4 flex items-center gap-1" id="desktopNav">
+        <button type="button" data-tab="overview" class="nav-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600">Overview</button>
+        <button type="button" data-tab="activity" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Returns &amp; Sales</button>
+        <button type="button" data-tab="saleem" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Saleem's Ledger</button>
+        <button type="button" data-tab="inventory" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Stock Batches</button>
+        <button type="button" data-tab="sync" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Sync &amp; Export</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 py-4 space-y-4">
+
+    <!-- OVERVIEW TAB -->
+    <section id="tab-overview" class="tab-panel space-y-4">
+      <!-- Top 4 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total Investment</p>
+          <p id="kpiInvested" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">₹35,350</p>
+          <p id="kpiAvgCost" class="text-xs text-slate-500 mt-1">Avg cost: ₹147.29/pc</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total Returns</p>
+          <p id="kpiReturns" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">₹16,180</p>
+          <p id="kpiReceipts" class="text-xs text-slate-500 mt-1">9 receipts</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">To Recover</p>
+          <p id="kpiToRecover" class="text-xl sm:text-2xl font-bold text-amber-600 mt-1">₹19,170</p>
+          <p id="kpiTrackedProfit" class="text-xs text-emerald-700 font-medium mt-1">Tracked profit: ₹4,854.14</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Stock On Hand</p>
+          <p id="kpiStockLeft" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">169 pcs left</p>
+          <p id="kpiStockValue" class="text-xs text-slate-500 mt-1">Est. value: ₹36,846.40</p>
+        </div>
+      </div>
+
+      <!-- Capital Recovery Progress -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-semibold text-slate-800">Capital Recovery Progress</span>
+          <span id="kpiRecoveryPct" class="text-sm font-bold text-emerald-600">45.8%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="kpiRecoveryBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 45.8%"></div>
+        </div>
+        <div class="flex items-center justify-between mt-2 text-xs text-slate-500">
+          <span id="kpiRecoveredLabel">Recovered: ₹16,180</span>
+          <span id="kpiTargetLabel">Target: ₹35,350</span>
+        </div>
+      </div>
+
+      <!-- Saleem's Account Quick Banner -->
+      <button type="button" id="btnJumpSaleem" class="w-full text-left bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4 shadow-sm hover:opacity-95 transition flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Saleem's Account</span>
+            <span id="overviewSaleemBadge" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">₹12,000 advance</span>
+          </div>
+          <p id="overviewSaleemSub" class="text-xs sm:text-sm text-indigo-50 mt-1">Sold ₹0 • Handed over ₹12,000 • Tap for daily account</p>
+        </div>
+        <i data-lucide="chevron-right" class="w-5 h-5 text-white/80 shrink-0"></i>
+      </button>
+
+      <!-- Quick Action Row -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button type="button" data-open-modal="sale" class="bg-white hover:bg-emerald-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-center transition shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-800">Add Sale</span>
+        </button>
+        <button type="button" data-open-modal="return" class="bg-white hover:bg-blue-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-center transition shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-800">Add Return</span>
+        </button>
+        <button type="button" data-open-modal="batch" class="bg-white hover:bg-amber-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-center transition shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <i data-lucide="package-plus" class="w-4 h-4"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-800">Add Stock</span>
+        </button>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">Daily Collections Trend</h2>
+          <div class="relative h-56">
+            <canvas id="returnsChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">Where the Money Went</h2>
+          <div class="relative h-44 mb-3">
+            <canvas id="investmentChart"></canvas>
+          </div>
+          <div id="investmentBreakdownList" class="grid grid-cols-2 gap-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Category & Margin Breakdown -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <h2 class="text-sm font-bold text-slate-800 mb-3">Performance by Category</h2>
+        <div id="categoryBreakdownContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ACTIVITY TAB (Returns & Sales) -->
+    <section id="tab-activity" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Returns &amp; Sales Ledger</h2>
+          <p id="activitySummarySub" class="text-xs text-slate-500">9 entries • ₹16,180 total</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" data-open-modal="sale" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Sale</button>
+          <button type="button" data-open-modal="return" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Return</button>
+        </div>
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-filter="all" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0">All Entries</button>
+        <button type="button" data-filter="sale" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Sales Only</button>
+        <button type="button" data-filter="saleem" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">From Saleem</button>
+        <button type="button" data-filter="owner" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Direct to Owner</button>
+      </div>
+
+      <div id="activityList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- SALEEM'S LEDGER TAB -->
+    <section id="tab-saleem" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Saleem's Account</h2>
+          <p class="text-xs text-slate-500">Collections, direct owner payments &amp; daily balance</p>
+        </div>
+        <button type="button" data-open-modal="return" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Handover</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500">Sold, money with Saleem</p>
+          <p id="saleemWithHim" class="text-xl font-bold text-slate-900 mt-1">₹0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500">Handed over so far</p>
+          <p id="saleemHandedOver" class="text-xl font-bold text-emerald-600 mt-1">₹12,000</p>
+        </div>
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+          <p class="text-[11px] font-medium text-slate-500">Paid directly to owner</p>
+          <p id="saleemPaidOwner" class="text-xl font-bold text-slate-900 mt-1">₹4,180</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Counted in Returns, not pending</p>
+        </div>
+        <div class="bg-indigo-50 rounded-2xl p-3.5 border border-indigo-200 shadow-sm">
+          <p class="text-[11px] font-semibold text-indigo-700">Balance</p>
+          <p id="saleemBalance" class="text-xl font-bold text-indigo-700 mt-1">₹12,000 advance</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Daily Account</h3>
+        <div id="saleemDailyList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- INVENTORY TAB -->
+    <section id="tab-inventory" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Stock Batches &amp; Remaining Qty</h2>
+          <p id="inventorySummarySub" class="text-xs text-slate-500">3 batches • 169 / 240 pcs left</p>
+        </div>
+        <button type="button" data-open-modal="batch" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Add Batch</button>
+      </div>
+
+      <div id="batchesList" class="space-y-3"></div>
+    </section>
+
+    <!-- SYNC & EXPORT TAB -->
+    <section id="tab-sync" class="tab-panel hidden space-y-4">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Synchronized Data &amp; Exports</h2>
+        <p class="text-xs text-slate-500">Keep mobile &amp; desktop devices in sync and export reports</p>
+      </div>
+
+      <!-- Multi-Device Sync Card -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">Multi-Device Sync Snapshot</h3>
+              <p class="text-xs text-slate-500">Transfer live state across mobile &amp; desktop</p>
+            </div>
+          </div>
+          <span id="lastSavedLabel" class="text-[11px] text-slate-400">Saved locally</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnCopySyncCode" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Sync Code
+          </button>
+          <button type="button" id="btnPasteSyncCode" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Apply Sync Code
+          </button>
+        </div>
+
+        <div id="syncPasteBox" class="hidden space-y-2 pt-2 border-t border-slate-100">
+          <textarea id="syncCodeInput" rows="3" placeholder="Paste LIBAAS sync code or JSON here..." class="w-full rounded-xl border border-slate-200 p-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" id="btnCancelSyncPaste" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Cancel</button>
+            <button type="button" id="btnConfirmSyncPaste" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Restore &amp; Sync</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cloud Endpoint Sync (Optional HTTPS) -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-800">Shared Cloud Sync URL (Optional)</h3>
+          <p class="text-xs text-slate-500">Connect a public/CORS-enabled HTTPS JSON endpoint (e.g. Firebase Realtime DB <code class="bg-slate-100 px-1 rounded">.json</code> URL) for automatic cross-device sync.</p>
+        </div>
+        <input id="cloudUrlInput" type="url" placeholder="https://your-project.firebaseio.com/libaas.json" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnSaveCloudUrl" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Save URL</button>
+          <button type="button" id="btnPushCloud" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Upload to Cloud</button>
+          <button type="button" id="btnPullCloud" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Pull from Cloud</button>
+        </div>
+      </div>
+
+      <!-- Export to Excel / Google Sheets & JSON -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-800">Export &amp; Backup</h3>
+        <p class="text-xs text-slate-500">Download your complete tracker with stock quantities, remaining pieces, selling prices, and daily returns as CSV or JSON.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnExportCsv" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export CSV (Excel / Sheets)
+          </button>
+          <button type="button" id="btnExportJson" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download JSON
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore JSON
+            <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- WhatsApp Settings -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-slate-800">Daily Report on WhatsApp</h3>
+        <p class="text-xs text-slate-500">Save your own number (country code first, e.g. <span class="font-mono">919876543210</span>) so the WhatsApp button opens your chat directly.</p>
+        <div class="flex gap-2">
+          <input id="whatsappNumberInput" type="tel" placeholder="919876543210" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <button type="button" id="btnSaveWhatsapp" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Save</button>
+        </div>
+      </div>
+
+      <!-- Reset Data -->
+      <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-rose-700">Reset Data</h3>
+          <p class="text-xs text-slate-500">Restore the original starter entries from your LIBAAS Business Tracker note.</p>
+        </div>
+        <button type="button" id="btnResetData" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold shrink-0">Reset</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center py-1 text-emerald-600">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-0.5">Overview</span>
+      </button>
+      <button type="button" data-tab="activity" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Activity</span>
+      </button>
+      <button type="button" data-tab="saleem" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
+        <i data-lucide="wallet" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Saleem</span>
+      </button>
+      <button type="button" data-tab="inventory" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
+        <i data-lucide="boxes" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Stock</span>
+      </button>
+      <button type="button" data-tab="sync" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
+        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Sync</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- QUICK ACTION CHOOSER MODAL -->
+  <div id="quickActionModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-2.5 shadow-xl">
+      <div class="flex items-center justify-between pb-1">
+        <h3 class="text-sm font-bold text-slate-900">Quick Action</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <button type="button" data-open-modal="sale" class="w-full p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-left flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></div>
+        <div><p class="text-sm font-bold text-slate-900">Add Sale</p><p class="text-xs text-slate-500">Deducts stock &amp; logs profit</p></div>
+      </button>
+      <button type="button" data-open-modal="return" class="w-full p-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-left flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i data-lucide="indian-rupee" class="w-4 h-4"></i></div>
+        <div><p class="text-sm font-bold text-slate-900">Add Daily Return</p><p class="text-xs text-slate-500">Record cash/UPI collection or Saleem handover</p></div>
+      </button>
+      <button type="button" data-open-modal="batch" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-left flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center"><i data-lucide="package-plus" class="w-4 h-4"></i></div>
+        <div><p class="text-sm font-bold text-slate-900">Add Stock Batch</p><p class="text-xs text-slate-500">Add new inventory, GST &amp; delivery costs</p></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ADD SALE MODAL -->
+  <div id="saleModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl max-h-[90vh] flex flex-col shadow-xl">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Sales</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="saleForm" class="p-4 space-y-3.5 overflow-y-auto">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold text-slate-700">Items sold (each deducts its stock)</label>
+            <button type="button" id="btnAddSaleLine" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">+ Add Item</button>
+          </div>
+          <div id="saleLinesContainer" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500">Bill Total</p>
+            <p id="saleBillTotal" class="text-lg font-bold text-slate-900">₹0</p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500">Est. Profit</p>
+            <p id="saleBillProfit" class="text-sm font-bold text-emerald-600">+₹0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input id="saleDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <select id="salePaymentMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="Cash">Cash</option>
+              <option value="UPI / Online">UPI / Online</option>
+              <option value="Mixed">Mixed</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Money Received By</label>
+          <select id="saleReceivedBy" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+            <option value="owner">Paid directly to owner</option>
+            <option value="saleem_handed">Saleem (handed over to owner)</option>
+            <option value="saleem_pending">Saleem (money with Saleem)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Customer / Note</label>
+          <input id="saleNote" type="text" placeholder="e.g. Imtiyaz, Walk-in customer" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">Save Sale</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD DAILY RETURN MODAL -->
+  <div id="returnModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl max-h-[90vh] flex flex-col shadow-xl">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Daily Return</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="returnForm" class="p-4 space-y-3 overflow-y-auto">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Link to Stock Batch (Optional — auto-deducts inventory)</label>
+          <select id="retBatchSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"></select>
+        </div>
+
+        <div id="retItemRow" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Item (deducts from this item's quantity)</label>
+            <select id="retItemSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Pieces Sold</label>
+              <input id="retPieces" type="number" min="0" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Selling Price / Pc (₹)</label>
+              <input id="retSellPrice" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Total Amount Received (₹) *</label>
+            <input id="retAmount" type="number" min="1" step="0.01" required placeholder="e.g. 800" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input id="retDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <select id="retPaymentMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="Cash">Cash</option>
+              <option value="UPI / Online">UPI / Online</option>
+              <option value="Mixed">Mixed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Collected By</label>
+            <select id="retSourceType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="saleem">Handed over by Saleem</option>
+              <option value="owner">Paid directly to owner</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Description / Note</label>
+          <input id="retNote" type="text" placeholder="e.g. Cash By Saleem, Phonepe by Saleem" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm">Save Daily Return</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD STOCK BATCH MODAL -->
+  <div id="batchModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl max-h-[90vh] flex flex-col shadow-xl">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Add Stock Batch</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="batchForm" class="p-4 space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-1">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Batch Name *</label>
+            <input id="batchName" type="text" required placeholder="Stock 4" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div class="col-span-1">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <input id="batchCategory" type="text" value="General" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div class="col-span-1">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+            <input id="batchDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <!-- Optional Sub-items -->
+        <div class="bg-slate-50 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-700">Items in this batch (optional)</span>
+            <button type="button" id="btnAddBatchItem" class="text-xs font-semibold text-emerald-600">+ Add Item Row</button>
+          </div>
+          <div id="batchItemsContainer" class="space-y-2"></div>
+        </div>
+
+        <div id="batchSingleFields" class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Qty (Pieces)</label>
+            <input id="batchQty" type="number" min="1" placeholder="60" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Buy Price (₹)</label>
+            <input id="batchBuy" type="number" min="0" step="0.01" placeholder="150" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Target Sell (₹)</label>
+            <input id="batchSell" type="number" min="0" step="0.01" placeholder="220" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Base Cost (₹)</label>
+            <input id="batchBaseCost" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">GST (₹)</label>
+            <input id="batchGst" type="number" min="0" step="0.01" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Delivery (₹)</label>
+            <input id="batchDelivery" type="number" min="0" step="0.01" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Extra Exp (₹)</label>
+            <input id="batchExtra" type="number" min="0" step="0.01" value="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+          <input id="batchNotes" type="text" placeholder="e.g. Includes 5% GST" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center justify-between text-xs">
+          <div>
+            <p class="text-slate-600">Total Batch Cost: <strong id="previewBatchTotal" class="text-slate-900">₹0</strong></p>
+            <p class="text-slate-600">Landed Cost/pc: <strong id="previewBatchLanded" class="text-slate-900">—</strong></p>
+          </div>
+          <div class="text-right">
+            <p class="text-slate-600">Projected Margin</p>
+            <p id="previewBatchMargin" class="font-bold text-emerald-700">—</p>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm">Save Stock Batch</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- WHATSAPP DAILY REPORT MODAL -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Daily Report</h3>
+        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-xs font-semibold text-slate-600">Date:</label>
+        <input id="reportDateInput" type="date" class="rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs" />
+      </div>
+      <textarea id="reportTextArea" rows="10" readonly class="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none"></textarea>
+      <div class="flex gap-2">
+        <button type="button" id="btnCopyReport" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">Copy Text</button>
+        <a id="btnOpenWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center">Send on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL (Replaces confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-xl">
+      <h3 id="confirmTitle" class="text-sm font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="btnConfirmCancel" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Cancel</button>
+        <button type="button" id="btnConfirmOk" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'libaas_tracker_v2_state';
+    const DEFAULT_TODAY = '2026-12-11';
+
+    function getStarterState() {
+      return {
+        whatsappNumber: '',
+        cloudUrl: '',
+        lastUpdated: '2026-12-11T12:41:00+05:30',
+        batches: [
+          {
+            id: 'batch-3',
+            name: 'Stock 3',
+            category: 'General',
+            date: '2026-12-09',
+            notes: '60 pcs @ ₹160',
+            baseCost: 9600,
+            gst: 0,
+            delivery: 350,
+            extra: 0,
+            totalCost: 9950,
+            items: [
+              { id: 'item-zipper', name: "Men's Zipper", qty: 60, remainingQty: 60, buyPrice: 160, landedCost: 165.833333, sellPrice: 250 }
+            ]
+          },
+          {
+            id: 'batch-2',
+            name: 'Stock 2',
+            category: 'General',
+            date: '2026-12-05',
+            notes: 'Includes 5% GST',
+            baseCost: 14800,
+            gst: 740,
+            delivery: 460,
+            extra: 0,
+            totalCost: 16000,
+            items: [
+              { id: 'item-kids-sweater', name: 'Kids Sweaters', qty: 40, remainingQty: 20, buyPrice: 110, landedCost: 118.92, sellPrice: 180 },
+              { id: 'item-sweatshirt', name: 'Mens Sweatshirts', qty: 80, remainingQty: 60, buyPrice: 130, landedCost: 140.54, sellPrice: 200 }
+            ]
+          },
+          {
+            id: 'batch-1',
+            name: 'Stock 1',
+            category: 'General',
+            date: '2026-12-01',
+            notes: 'Initial batch',
+            baseCost: 9000,
+            gst: 0,
+            delivery: 400,
+            extra: 0,
+            totalCost: 9400,
+            items: [
+              { id: 'item-hoodies', name: 'Hoodies', qty: 60, remainingQty: 29, buyPrice: 150, landedCost: 156.666667, sellPrice: 220 }
+            ]
+          }
+        ],
+        entries: [
+          {
+            id: 'ent-1',
+            date: '2026-12-11',
+            title: 'Sale (paid directly to owner)',
+            note: 'Added from a sale',
+            paymentMode: 'Cash',
+            amount: 3600,
+            paidToOwner: true,
+            fromSale: true,
+            saleemSoldAmount: 0,
+            batchId: 'batch-2',
+            batchName: 'Stock 2',
+            itemId: 'item-sweatshirt',
+            itemName: 'Mens Sweatshirts',
+            pieces: 18,
+            unitPrice: 200,
+            profit: 1070.27
+          },
+          {
+            id: 'ent-2',
+            date: '2026-12-11',
+            title: 'Imtiyaz purchased',
+            note: '',
+            paymentMode: 'Cash',
+            amount: 580,
+            paidToOwner: false,
+            fromSale: false,
+            saleemSoldAmount: 0,
+            batchId: null,
+            batchName: null,
+            itemId: null,
+            itemName: null,
+            pieces: 0,
+            unitPrice: 0,
+            profit: 0
+          },
+          {
+            id: 'ent-3',
+            date: '2026-12-10',
+            title: 'Imtiyaz (paid directly to owner)',
+            note: 'Added from a sale',
+            paymentMode: 'Cash',
+            amount: 400,
+            paidToOwner: true,
+            fromSale: true,
+            saleemSoldAmount: 0,
+            batchId: 'batch-2',
+            batchName: 'Stock 2',
+            itemId: 'item-sweatshirt',
+            itemName: 'Mens Sweatshirts',
+            pieces: 2,
+            unitPrice: 200,
+            profit: 118.92
+          },
+          {
+            id: 'ent-4',
+            date: '2026-12-10',
+            title: 'Imtiyaz (paid directly to owner)',
+            note: 'Added from a sale',
+            paymentMode: 'Cash',
+            amount: 180,
+            paidToOwner: true,
+            fromSale: true,
+            saleemSoldAmount: 0,
+            batchId: 'batch-2',
+            batchName: 'Stock 2',
+            itemId: 'item-kids-sweater',
+            itemName: 'Kids Sweaters',
+            pieces: 1,
+            unitPrice: 180,
+            profit: 61.08
+          },
+          {
+            id: 'ent-5',
+            date: '2026-12-10',
+            title: 'Additional Return 2',
+            note: '',
+            paymentMode: 'Cash',
+            amount: 400,
+            paidToOwner: false,
+            fromSale: false,
+            saleemSoldAmount: 0,
+            batchId: null,
+            batchName: null,
+            itemId: null,
+            itemName: null,
+            pieces: 0,
+            unitPrice: 0,
+            profit: 0
+          },
+          {
+            id: 'ent-6',
+            date: '2026-12-10',
+            title: 'Cash By Saleem',
+            note: '',
+            paymentMode: 'Cash',
+            amount: 800,
+            paidToOwner: false,
+            fromSale: false,
+            saleemSoldAmount: 0,
+            batchId: 'batch-2',
+            batchName: 'Stock 2',
+            itemId: 'item-kids-sweater',
+            itemName: 'Kids Sweaters',
+            pieces: 4,
+            unitPrice: 200,
+            profit: 324.32
+          },
+          {
+            id: 'ent-7',
+            date: '2026-12-10',
+            title: 'Phonepe by Saleem',
+            note: '',
+            paymentMode: 'UPI / Online',
+            amount: 3100,
+            paidToOwner: false,
+            fromSale: false,
+            saleemSoldAmount: 0,
+            batchId: 'batch-2',
+            batchName: 'Stock 2',
+            itemId: 'item-kids-sweater',
+            itemName: 'Kids Sweaters',
+            pieces: 15,
+            unitPrice: 206.67,
+            profit: 1316.22
+          },
+          {
+            id: 'ent-8',
+            date: '2026-12-08',
+            title: 'Additional Return 1',
+            note: '',
+            paymentMode: 'UPI / Online',
+            amount: 300,
+            paidToOwner: false,
+            fromSale: false,
+            saleemSoldAmount: 0,
+            batchId: null,
+            batchName: null,
+            itemId: null,
+            itemName: null,
+            pieces: 0,
+            unitPrice: 0,
+            profit: 0
+          },
+          {
+            id: 'ent-9',
+            date: '2026-12-06',
+            title: 'Batch 1 (3400 + 1000 + 800 + 1000)',
+            note: '',
+            paymentMode: 'Mixed',
+            amount: 6820,
+            paidToOwner: false,
+            fromSale: false,
+            saleemSoldAmount: 0,
+            batchId: 'batch-1',
+            batchName: 'Stock 1',
+            itemId: 'item-hoodies',
+            itemName: 'Hoodies',
+            pieces: 31,
+            unitPrice: 220,
+            profit: 1963.33
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentTab = 'overview';
+    let activityFilter = 'all';
+    let returnsChartInstance = null;
+    let investmentChartInstance = null;
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.batches) && Array.isArray(parsed.entries)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return getStarterState();
+    }
+
+    function saveState() {
+      state.lastUpdated = new Date().toISOString();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      const badge = document.getElementById('lastSavedLabel');
+      if (badge) badge.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtINR(num, decimals = 0) {
+      const n = Number(num) || 0;
+      const abs = Math.abs(n);
+      const formatted = abs.toLocaleString('en-IN', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+      return (n < 0 ? '-₹' : '₹') + formatted;
+    }
+
+    function fmtSmartINR(num) {
+      const n = Number(num) || 0;
+      const isWhole = Math.abs(n - Math.round(n)) < 0.005;
+      return fmtINR(n, isWhole ? 0 : 2);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function computeMetrics() {
+      let totalInvested = 0;
+      let totalQty = 0;
+      let stockLeft = 0;
+      let estStockValue = 0;
+      let baseCost = 0;
+      let gst = 0;
+      let delivery = 0;
+      let extra = 0;
+      let fullSelloutProfit = 0;
+
+      state.batches.forEach(b => {
+        totalInvested += Number(b.totalCost) || 0;
+        baseCost += Number(b.baseCost) || 0;
+        gst += Number(b.gst) || 0;
+        delivery += Number(b.delivery) || 0;
+        extra += Number(b.extra) || 0;
+        (b.items || []).forEach(it => {
+          const q = Number(it.qty) || 0;
+          const rem = Number(it.remainingQty) || 0;
+          const sell = Number(it.sellPrice) || 0;
+          const landed = Number(it.landedCost) || 0;
+          totalQty += q;
+          stockLeft += rem;
+          estStockValue += rem * sell;
+          fullSelloutProfit += q * (sell - landed);
+        });
+      });
+
+      let totalReturns = 0;
+      let trackedProfit = 0;
+      let paidToOwner = 0;
+      let handedOverBySaleem = 0;
+      let soldWithSaleem = 0;
+
+      state.entries.forEach(e => {
+        const amt = Number(e.amount) || 0;
+        const soldAmt = Number(e.saleemSoldAmount) || 0;
+        if (amt > 0) {
+          totalReturns += amt;
+          if (e.paidToOwner) {
+            paidToOwner += amt;
+          } else {
+            handedOverBySaleem += amt;
+          }
+        }
+        soldWithSaleem += soldAmt;
+        trackedProfit += Number(e.profit) || 0;
+      });
+
+      const toRecover = Math.max(0, totalInvested - totalReturns);
+      const recoveryPct = totalInvested > 0 ? Math.min(100, (totalReturns / totalInvested) * 100) : 0;
+      const avgCost = totalQty > 0 ? totalInvested / totalQty : 0;
+      const saleemNet = handedOverBySaleem - soldWithSaleem;
+
+      return {
+        totalInvested, totalQty, stockLeft, estStockValue, baseCost, gst, delivery, extra, fullSelloutProfit,
+        totalReturns, trackedProfit, paidToOwner, handedOverBySaleem, soldWithSaleem, saleemNet,
+        toRecover, recoveryPct, avgCost
+      };
+    }
+
+    function renderAll() {
+      const m = computeMetrics();
+      renderOverview(m);
+      renderActivity();
+      renderSaleem(m);
+      renderInventory();
+      renderSyncInputs();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderOverview(m) {
+      document.getElementById('kpiInvested').textContent = fmtSmartINR(m.totalInvested);
+      document.getElementById('kpiAvgCost').textContent = `Avg cost: ${fmtINR(m.avgCost, 2)}/pc`;
+      document.getElementById('kpiReturns').textContent = fmtSmartINR(m.totalReturns);
+      const receiptCount = state.entries.filter(e => (Number(e.amount) || 0) > 0).length;
+      document.getElementById('kpiReceipts').textContent = `${receiptCount} receipts`;
+      document.getElementById('kpiToRecover').textContent = fmtSmartINR(m.toRecover);
+      document.getElementById('kpiTrackedProfit').textContent = `Tracked profit: ${fmtINR(m.trackedProfit, 2)}`;
+      document.getElementById('kpiStockLeft').textContent = `${m.stockLeft} pcs left`;
+      document.getElementById('kpiStockValue').textContent = `Est. value: ${fmtSmartINR(m.estStockValue)}`;
+
+      document.getElementById('kpiRecoveryPct').textContent = `${m.recoveryPct.toFixed(1)}%`;
+      document.getElementById('kpiRecoveryBar').style.width = `${m.recoveryPct.toFixed(1)}%`;
+      document.getElementById('kpiRecoveredLabel').textContent = `Recovered: ${fmtSmartINR(m.totalReturns)}`;
+      document.getElementById('kpiTargetLabel').textContent = `Target: ${fmtSmartINR(m.totalInvested)}`;
+
+      const saleemText = m.saleemNet >= 0
+        ? `${fmtSmartINR(m.saleemNet)} advance`
+        : `${fmtSmartINR(Math.abs(m.saleemNet))} pending`;
+      document.getElementById('overviewSaleemBadge').textContent = saleemText;
+      document.getElementById('overviewSaleemSub').textContent = `Sold ${fmtSmartINR(m.soldWithSaleem)} • Handed over ${fmtSmartINR(m.handedOverBySaleem)} • Tap for daily account`;
+
+      // Investment Breakdown list
+      const invItems = [
+        { label: 'Base cost', val: m.baseCost, color: 'bg-emerald-500' },
+        { label: 'GST', val: m.gst, color: 'bg-amber-500' },
+        { label: 'Delivery', val: m.delivery, color: 'bg-indigo-500' },
+        { label: 'Extra exp.', val: m.extra, color: 'bg-slate-400' }
+      ];
+      document.getElementById('investmentBreakdownList').innerHTML = invItems.map(item => `
+        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-2.5 py-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full ${item.color}"></span>
+            <span class="text-slate-600">${item.label}</span>
+          </div>
+          <span class="font-bold text-slate-900">${fmtSmartINR(item.val)}</span>
+        </div>
+      `).join('');
+
+      // Category Breakdown
+      const categories = {};
+      state.batches.forEach(b => {
+        const cat = b.category || 'General';
+        if (!categories[cat]) categories[cat] = { invested: 0, totalQty: 0, remQty: 0, estProfit: 0, collected: 0 };
+        categories[cat].invested += Number(b.totalCost) || 0;
+        (b.items || []).forEach(it => {
+          categories[cat].totalQty += Number(it.qty) || 0;
+          categories[cat].remQty += Number(it.remainingQty) || 0;
+          categories[cat].estProfit += (Number(it.qty) || 0) * ((Number(it.sellPrice) || 0) - (Number(it.landedCost) || 0));
+        });
+      });
+      state.entries.forEach(e => {
+        if (e.batchId) {
+          const b = state.batches.find(x => x.id === e.batchId);
+          const cat = b ? (b.category || 'General') : 'General';
+          if (categories[cat]) categories[cat].collected += Number(e.amount) || 0;
+        }
+      });
+
+      document.getElementById('categoryBreakdownContainer').innerHTML = Object.entries(categories).map(([cat, data]) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-slate-900">${cat}</p>
+            <p class="text-xs text-slate-500">Invested: ${fmtSmartINR(data.invested)} • Stock: ${data.remQty}/${data.totalQty} pcs left</p>
+            <p class="text-xs text-emerald-700 font-medium mt-0.5">Full Sellout Est. Profit: ${fmtSmartINR(data.estProfit)}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-sm font-bold text-slate-900">${fmtSmartINR(data.collected)}</p>
+            <p class="text-[11px] text-slate-500">Collected</p>
+          </div>
+        </div>
+      `).join('');
+
+      renderCharts(m);
+    }
+
+    function renderCharts(m) {
+      if (typeof Chart === 'undefined') return;
+
+      // Daily returns aggregation
+      const byDate = {};
+      state.entries.forEach(e => {
+        const amt = Number(e.amount) || 0;
+        if (amt > 0) {
+          byDate[e.date] = (byDate[e.date] || 0) + amt;
+        }
+      });
+      const sortedDates = Object.keys(byDate).sort();
+      const labels = sortedDates.map(d => d.slice(5));
+      const values = sortedDates.map(d => byDate[d]);
+
+      const ctx1 = document.getElementById('returnsChart').getContext('2d');
+      if (returnsChartInstance) returnsChartInstance.destroy();
+      returnsChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Returns (₹)',
+            data: values,
+            backgroundColor: '#10b981',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { font: { size: 10 } } },
+            x: { ticks: { font: { size: 10 } } }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('investmentChart').getContext('2d');
+      if (investmentChartInstance) investmentChartInstance.destroy();
+      investmentChartInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: ['Base Cost', 'GST', 'Delivery', 'Extra'],
+          datasets: [{
+            data: [m.baseCost, m.gst, m.delivery, m.extra],
+            backgroundColor: ['#10b981', '#f59e0b', '#6366f1', '#94a3b8'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function renderActivity() {
+      const filtered = state.entries.filter(e => {
+        if (activityFilter === 'sale') return e.fromSale;
+        if (activityFilter === 'saleem') return !e.paidToOwner;
+        if (activityFilter === 'owner') return e.paidToOwner;
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      const sum = filtered.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+      document.getElementById('activitySummarySub').textContent = `${filtered.length} entries • ${fmtSmartINR(sum)}`;
+
+      if (filtered.length === 0) {
+        document.getElementById('activityList').innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">No entries match this filter.</div>`;
+        return;
+      }
+
+      document.getElementById('activityList').innerHTML = filtered.map(e => {
+        const badge = e.paidToOwner
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Paid to owner</span>`
+          : (e.saleemSoldAmount > 0 && e.amount === 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">With Saleem</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">Saleem</span>`);
+
+        const itemInfo = e.batchName && e.itemName
+          ? ` • <strong>${e.batchName}</strong> / ${e.itemName} (${e.pieces} pcs${e.unitPrice ? ` @ ${fmtSmartINR(e.unitPrice)}` : ''})`
+          : '';
+
+        const profitLine = e.profit > 0
+          ? `<span class="text-[11px] font-semibold text-emerald-600">+${fmtINR(e.profit, 2)} profit</span>`
+          : '';
+
+        const amountDisplay = e.amount > 0
+          ? `<span class="text-sm font-bold text-emerald-600">+${fmtSmartINR(e.amount)}</span>`
+          : `<span class="text-sm font-bold text-amber-600">${fmtSmartINR(e.saleemSoldAmount)}</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="text-sm font-bold text-slate-900 truncate">${e.title}</p>
+                ${badge}
+              </div>
+              <p class="text-xs text-slate-500">${e.date} • ${e.paymentMode}${itemInfo}</p>
+              <div class="flex items-center gap-2">
+                ${profitLine}
+                ${e.note ? `<span class="text-[11px] text-slate-400">${e.note}</span>` : ''}
+              </div>
+            </div>
+            <div class="text-right shrink-0 flex flex-col items-end gap-1">
+              ${amountDisplay}
+              <button type="button" data-delete-entry="${e.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSaleem(m) {
+      document.getElementById('saleemWithHim').textContent = fmtSmartINR(m.soldWithSaleem);
+      document.getElementById('saleemHandedOver').textContent = fmtSmartINR(m.handedOverBySaleem);
+      document.getElementById('saleemPaidOwner').textContent = fmtSmartINR(m.paidToOwner);
+      document.getElementById('saleemBalance').textContent = m.saleemNet >= 0
+        ? `${fmtSmartINR(m.saleemNet)} advance`
+        : `${fmtSmartINR(Math.abs(m.saleemNet))} pending`;
+
+      // Daily breakdown
+      const daily = {};
+      state.entries.forEach(e => {
+        if (e.paidToOwner) return;
+        if (!daily[e.date]) daily[e.date] = { sold: 0, handed: 0 };
+        daily[e.date].sold += Number(e.saleemSoldAmount) || 0;
+        daily[e.date].handed += Number(e.amount) || 0;
+      });
+
+      const ascDates = Object.keys(daily).sort();
+      let running = 0;
+      const rows = ascDates.map(d => {
+        running += daily[d].handed - daily[d].sold;
+        return { date: d, sold: daily[d].sold, handed: daily[d].handed, running };
+      }).reverse();
+
+      document.getElementById('saleemDailyList').innerHTML = rows.length
+        ? rows.map(r => `
+          <div class="py-2.5 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold text-slate-900">${r.date}</p>
+              <p class="text-slate-500">Sold ${fmtSmartINR(r.sold)} • Handed over ${fmtSmartINR(r.handed)}</p>
+            </div>
+            <span class="font-bold ${r.running >= 0 ? 'text-indigo-600' : 'text-amber-600'}">
+              ${r.running >= 0 ? fmtSmartINR(r.running) + ' advance' : fmtSmartINR(Math.abs(r.running)) + ' due'}
+            </span>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-slate-500 py-2">No Saleem entries yet.</p>';
+    }
+
+    function renderInventory() {
+      const m = computeMetrics();
+      document.getElementById('inventorySummarySub').textContent = `${state.batches.length} batches • ${m.stockLeft} / ${m.totalQty} pcs left`;
+
+      document.getElementById('batchesList').innerHTML = state.batches.map(b => {
+        const totalQty = (b.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0);
+        const remQty = (b.items || []).reduce((s, it) => s + (Number(it.remainingQty) || 0), 0);
+        const landedAvg = totalQty > 0 ? b.totalCost / totalQty : 0;
+        const avgSell = totalQty > 0
+          ? (b.items || []).reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.sellPrice) || 0), 0) / totalQty
+          : 0;
+        const estProfitPc = avgSell - landedAvg;
+        const marginPct = avgSell > 0 ? Math.round((estProfitPc / avgSell) * 100) : 0;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-900">${b.name}</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">${b.category || 'General'}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${b.date}${b.notes ? ' • ' + b.notes : ''}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-bold text-slate-900">${fmtSmartINR(b.totalCost)}</p>
+                <p class="text-xs font-semibold text-emerald-600">${remQty} / ${totalQty} pcs left</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 text-center text-[11px]">
+              <div>
+                <p class="text-slate-500">Landed / Pc</p>
+                <p class="font-bold text-slate-900">${fmtINR(landedAvg, 2)}/pc</p>
+              </div>
+              <div>
+                <p class="text-slate-500">Base + GST</p>
+                <p class="font-bold text-slate-900">${fmtSmartINR((b.baseCost || 0) + (b.gst || 0))}</p>
+              </div>
+              <div>
+                <p class="text-slate-500">Deliv + Extra</p>
+                <p class="font-bold text-slate-900">${fmtSmartINR((b.delivery || 0) + (b.extra || 0))}</p>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600">Target Sell: <strong>${fmtSmartINR(avgSell)}/pc</strong> • Est. Profit: <strong class="text-emerald-700">+${fmtSmartINR(estProfitPc)}/pc (${marginPct}% margin)</strong></p>
+
+            <div class="space-y-1.5 pt-1 border-t border-slate-100">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase">Items (${(b.items || []).length})</p>
+              ${(b.items || []).map(it => {
+                const itProfit = (Number(it.sellPrice) || 0) - (Number(it.landedCost) || 0);
+                return `
+                  <div class="flex items-center justify-between gap-2 text-xs bg-slate-50/70 rounded-xl px-3 py-2">
+                    <div>
+                      <p class="font-bold text-slate-800">${it.name}</p>
+                      <p class="text-[11px] text-slate-500">${it.qty} pcs, buy ₹${it.buyPrice}, landed ${fmtINR(it.landedCost, 2)}, sell ₹${it.sellPrice}, <span class="text-emerald-700 font-medium">+${fmtINR(itProfit, 2)}/pc</span></p>
+                    </div>
+                    <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 font-bold text-slate-800 shrink-0">${it.remainingQty}/${it.qty}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSyncInputs() {
+      document.getElementById('whatsappNumberInput').value = state.whatsappNumber || '';
+      document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('#desktopNav .nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-emerald-600', active);
+        btn.classList.toggle('text-emerald-600', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-emerald-600', active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+    }
+
+    // Modal helpers
+    function closeAllModals() {
+      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function openModal(type) {
+      closeAllModals();
+      if (type === 'quick') {
+        document.getElementById('quickActionModal').classList.remove('hidden');
+      } else if (type === 'sale') {
+        initSaleModal();
+        document.getElementById('saleModal').classList.remove('hidden');
+      } else if (type === 'return') {
+        initReturnModal();
+        document.getElementById('returnModal').classList.remove('hidden');
+      } else if (type === 'batch') {
+        initBatchModal();
+        document.getElementById('batchModal').classList.remove('hidden');
+      } else if (type === 'report') {
+        initReportModal();
+        document.getElementById('reportModal').classList.remove('hidden');
+      }
+    }
+
+    function getAllAvailableItems() {
+      const list = [];
+      state.batches.forEach(b => {
+        (b.items || []).forEach(it => {
+          list.push({ batchId: b.id, batchName: b.name, ...it });
+        });
+      });
+      return list;
+    }
+
+    // SALE MODAL LOGIC
+    function initSaleModal() {
+      document.getElementById('saleDate').value = DEFAULT_TODAY;
+      document.getElementById('saleNote').value = '';
+      const container = document.getElementById('saleLinesContainer');
+      container.innerHTML = '';
+      addSaleLine();
+      recalcSaleTotal();
+    }
+
+    function addSaleLine() {
+      const items = getAllAvailableItems().filter(i => i.remainingQty > 0);
+      const container = document.getElementById('saleLinesContainer');
+      const row = document.createElement('div');
+      row.className = 'sale-line grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl';
+      const options = items.map(it =>
+        `<option value="${it.batchId}::${it.id}" data-price="${it.sellPrice}" data-landed="${it.landedCost}" data-max="${it.remainingQty}">${it.batchName} / ${it.name} (${it.remainingQty} left)</option>`
+      ).join('');
+      const first = items[0] || { sellPrice: 0 };
+      row.innerHTML = `
+        <select class="sale-item col-span-6 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white">${options}</select>
+        <input type="number" min="1" value="1" class="sale-qty col-span-2 rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-center" />
+        <input type="number" min="0" step="0.01" value="${first.sellPrice}" class="sale-price col-span-3 rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-right" />
+        <button type="button" class="remove-sale-line col-span-1 text-slate-400 hover:text-rose-600 text-center font-bold">×</button>
+      `;
+      container.appendChild(row);
+
+      const sel = row.querySelector('.sale-item');
+      const qtyInput = row.querySelector('.sale-qty');
+      const priceInput = row.querySelector('.sale-price');
+      sel.addEventListener('change', () => {
+        const opt = sel.selectedOptions[0];
+        if (opt) {
+          priceInput.value = opt.dataset.price || 0;
+          recalcSaleTotal();
+        }
+      });
+      qtyInput.addEventListener('input', recalcSaleTotal);
+      priceInput.addEventListener('input', recalcSaleTotal);
+      row.querySelector('.remove-sale-line').addEventListener('click', () => {
+        if (container.children.length > 1) {
+          row.remove();
+          recalcSaleTotal();
+        }
+      });
+      recalcSaleTotal();
+    }
+
+    function recalcSaleTotal() {
+      let total = 0;
+      let profit = 0;
+      document.querySelectorAll('#saleLinesContainer .sale-line').forEach(row => {
+        const sel = row.querySelector('.sale-item');
+        const opt = sel.selectedOptions[0];
+        const landed = opt ? Number(opt.dataset.landed) || 0 : 0;
+        const qty = Number(row.querySelector('.sale-qty').value) || 0;
+        const price = Number(row.querySelector('.sale-price').value) || 0;
+        total += qty * price;
+        profit += qty * (price - landed);
+      });
+      document.getElementById('saleBillTotal').textContent = fmtSmartINR(total);
+      document.getElementById('saleBillProfit').textContent = `+${fmtINR(profit, 2)}`;
+    }
+
+    document.getElementById('btnAddSaleLine').addEventListener('click', addSaleLine);
+
+    document.getElementById('saleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = document.getElementById('saleDate').value || DEFAULT_TODAY;
+      const mode = document.getElementById('salePaymentMode').value;
+      const receivedBy = document.getElementById('saleReceivedBy').value;
+      const note = document.getElementById('saleNote').value.trim();
+
+      const lines = Array.from(document.querySelectorAll('#saleLinesContainer .sale-line'));
+      for (const row of lines) {
+        const val = row.querySelector('.sale-item').value;
+        if (!val) continue;
+        const [batchId, itemId] = val.split('::');
+        const qty = Number(row.querySelector('.sale-qty').value) || 0;
+        const price = Number(row.querySelector('.sale-price').value) || 0;
+        if (qty <= 0) continue;
+
+        const batch = state.batches.find(b => b.id === batchId);
+        const item = batch && batch.items.find(i => i.id === itemId);
+        if (!item) continue;
+
+        const deductQty = Math.min(qty, item.remainingQty);
+        if (deductQty <= 0) {
+          showToast(`${item.name} is out of stock!`);
+          return;
+        }
+        item.remainingQty -= deductQty;
+        const lineTotal = deductQty * price;
+        const lineProfit = deductQty * (price - item.landedCost);
+
+        const titleBase = note || 'Sale';
+        const title = receivedBy === 'owner'
+          ? `${titleBase} (paid directly to owner)`
+          : (receivedBy === 'saleem_handed' ? `${titleBase} (Saleem handed over)` : `${titleBase} (Sold by Saleem)`);
+
+        state.entries.unshift({
+          id: 'ent-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          date,
+          title,
+          note: 'Added from a sale',
+          paymentMode: mode,
+          amount: receivedBy === 'saleem_pending' ? 0 : lineTotal,
+          paidToOwner: receivedBy === 'owner',
+          fromSale: true,
+          saleemSoldAmount: receivedBy === 'saleem_pending' ? lineTotal : 0,
+          batchId: batch.id,
+          batchName: batch.name,
+          itemId: item.id,
+          itemName: item.name,
+          pieces: deductQty,
+          unitPrice: price,
+          profit: Number(lineProfit.toFixed(2))
+        });
+      }
+
+      saveState();
+      renderAll();
+      closeAllModals();
+      showToast('Sale recorded & stock updated');
+    });
+
+    // RETURN MODAL LOGIC
+    function initReturnModal() {
+      document.getElementById('retDate').value = DEFAULT_TODAY;
+      document.getElementById('retAmount').value = '';
+      document.getElementById('retPieces').value = '';
+      document.getElementById('retSellPrice').value = '';
+      document.getElementById('retNote').value = '';
+
+      const batchSel = document.getElementById('retBatchSelect');
+      batchSel.innerHTML = `<option value="">None (General / Cash Return)</option>` +
+        state.batches.map(b => `<option value="${b.id}">${b.name} (${b.date})</option>`).join('');
+      document.getElementById('retItemRow').classList.add('hidden');
+    }
+
+    document.getElementById('retBatchSelect').addEventListener('change', () => {
+      const batchId = document.getElementById('retBatchSelect').value;
+      const itemRow = document.getElementById('retItemRow');
+      const itemSel = document.getElementById('retItemSelect');
+      if (!batchId) {
+        itemRow.classList.add('hidden');
+        return;
+      }
+      const batch = state.batches.find(b => b.id === batchId);
+      if (!batch || !batch.items.length) {
+        itemRow.classList.add('hidden');
+        return;
+      }
+      itemSel.innerHTML = batch.items.map(it =>
+        `<option value="${it.id}" data-sell="${it.sellPrice}">${it.name} (${it.remainingQty}/${it.qty} left)</option>`
+      ).join('');
+      const firstSell = batch.items[0].sellPrice || 0;
+      document.getElementById('retSellPrice').value = firstSell;
+      itemRow.classList.remove('hidden');
+    });
+
+    document.getElementById('retItemSelect').addEventListener('change', () => {
+      const opt = document.getElementById('retItemSelect').selectedOptions[0];
+      if (opt) document.getElementById('retSellPrice').value = opt.dataset.sell || 0;
+      autoCalcReturnAmount();
+    });
+
+    function autoCalcReturnAmount() {
+      const pcs = Number(document.getElementById('retPieces').value) || 0;
+      const price = Number(document.getElementById('retSellPrice').value) || 0;
+      if (pcs > 0 && price > 0) {
+        document.getElementById('retAmount').value = (pcs * price).toFixed(2).replace(/\.00$/, '');
+      }
+    }
+    document.getElementById('retPieces').addEventListener('input', autoCalcReturnAmount);
+    document.getElementById('retSellPrice').addEventListener('input', autoCalcReturnAmount);
+
+    document.getElementById('returnForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const batchId = document.getElementById('retBatchSelect').value || null;
+      const itemId = batchId ? document.getElementById('retItemSelect').value : null;
+      const pieces = batchId ? (Number(document.getElementById('retPieces').value) || 0) : 0;
+      const sellPrice = batchId ? (Number(document.getElementById('retSellPrice').value) || 0) : 0;
+      const amount = Number(document.getElementById('retAmount').value) || 0;
+      const date = document.getElementById('retDate').value || DEFAULT_TODAY;
+      const paymentMode = document.getElementById('retPaymentMode').value;
+      const sourceType = document.getElementById('retSourceType').value;
+      const note = document.getElementById('retNote').value.trim();
+
+      let batchName = null;
+      let itemName = null;
+      let profit = 0;
+
+      if (batchId && itemId && pieces > 0) {
+        const batch = state.batches.find(b => b.id === batchId);
+        const item = batch && batch.items.find(i => i.id === itemId);
+        if (item) {
+          if (pieces > item.remainingQty) {
+            showToast(`Only ${item.remainingQty} pcs left for ${item.name}`);
+            return;
+          }
+          item.remainingQty -= pieces;
+          batchName = batch.name;
+          itemName = item.name;
+          profit = amount - (pieces * item.landedCost);
+        }
+      }
+
+      state.entries.unshift({
+        id: 'ent-' + Date.now(),
+        date,
+        title: note || (sourceType === 'saleem' ? 'Return by Saleem' : 'Direct Return'),
+        note: '',
+        paymentMode,
+        amount,
+        paidToOwner: sourceType === 'owner',
+        fromSale: false,
+        saleemSoldAmount: 0,
+        batchId,
+        batchName,
+        itemId,
+        itemName,
+        pieces,
+        unitPrice: sellPrice,
+        profit: Number(profit.toFixed(2))
+      });
+
+      saveState();
+      renderAll();
+      closeAllModals();
+      showToast('Daily return saved');
+    });
+
+    // STOCK BATCH MODAL LOGIC
+    function initBatchModal() {
+      document.getElementById('batchName').value = `Stock ${state.batches.length + 1}`;
+      document.getElementById('batchCategory').value = 'General';
+      document.getElementById('batchDate').value = DEFAULT_TODAY;
+      document.getElementById('batchItemsContainer').innerHTML = '';
+      document.getElementById('batchSingleFields').classList.remove('hidden');
+      ['batchQty', 'batchBuy', 'batchSell', 'batchBaseCost', 'batchNotes'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      ['batchGst', 'batchDelivery', 'batchExtra'].forEach(id => {
+        document.getElementById(id).value = '0';
+      });
+      recalcBatchPreview();
+    }
+
+    document.getElementById('btnAddBatchItem').addEventListener('click', () => {
+      const container = document.getElementById('batchItemsContainer');
+      document.getElementById('batchSingleFields').classList.add('hidden');
+      const row = document.createElement('div');
+      row.className = 'batch-item-row grid grid-cols-12 gap-1.5 items-center';
+      row.innerHTML = `
+        <input type="text" placeholder="Item name" class="bi-name col-span-4 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white" required />
+        <input type="number" min="1" placeholder="Qty" class="bi-qty col-span-2 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white" required />
+        <input type="number" min="0" step="0.01" placeholder="Buy" class="bi-buy col-span-2 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white" required />
+        <input type="number" min="0" step="0.01" placeholder="Sell" class="bi-sell col-span-3 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white" required />
+        <button type="button" class="remove-bi col-span-1 text-slate-400 hover:text-rose-600 font-bold">×</button>
+      `;
+      container.appendChild(row);
+      row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalcBatchPreview));
+      row.querySelector('.remove-bi').addEventListener('click', () => {
+        row.remove();
+        if (container.children.length === 0) {
+          document.getElementById('batchSingleFields').classList.remove('hidden');
+        }
+        recalcBatchPreview();
+      });
+    });
+
+    function recalcBatchPreview() {
+      const itemRows = Array.from(document.querySelectorAll('#batchItemsContainer .batch-item-row'));
+      let qty = 0;
+      let base = 0;
+      let totalSell = 0;
+
+      if (itemRows.length > 0) {
+        itemRows.forEach(r => {
+          const q = Number(r.querySelector('.bi-qty').value) || 0;
+          const b = Number(r.querySelector('.bi-buy').value) || 0;
+          const s = Number(r.querySelector('.bi-sell').value) || 0;
+          qty += q;
+          base += q * b;
+          totalSell += q * s;
+        });
+        document.getElementById('batchBaseCost').value = base > 0 ? base : '';
+      } else {
+        qty = Number(document.getElementById('batchQty').value) || 0;
+        const buy = Number(document.getElementById('batchBuy').value) || 0;
+        const sell = Number(document.getElementById('batchSell').value) || 0;
+        if (qty > 0 && buy > 0) {
+          base = qty * buy;
+          document.getElementById('batchBaseCost').value = base;
+        } else {
+          base = Number(document.getElementById('batchBaseCost').value) || 0;
+        }
+        totalSell = qty * sell;
+      }
+
+      const gst = Number(document.getElementById('batchGst').value) || 0;
+      const del = Number(document.getElementById('batchDelivery').value) || 0;
+      const ext = Number(document.getElementById('batchExtra').value) || 0;
+      const total = base + gst + del + ext;
+      const landed = qty > 0 ? total / qty : 0;
+      const avgSell = qty > 0 ? totalSell / qty : 0;
+      const margin = avgSell > 0 ? Math.round(((avgSell - landed) / avgSell) * 100) : 0;
+
+      document.getElementById('previewBatchTotal').textContent = fmtSmartINR(total);
+      document.getElementById('previewBatchLanded').textContent = landed > 0 ? `${fmtINR(landed, 2)}/pc` : '—';
+      document.getElementById('previewBatchMargin').textContent = avgSell > 0 ? `${margin}% (+${fmtINR(avgSell - landed, 2)}/pc)` : '—';
+    }
+
+    ['batchQty', 'batchBuy', 'batchSell', 'batchBaseCost', 'batchGst', 'batchDelivery', 'batchExtra'].forEach(id => {
+      document.getElementById(id).addEventListener('input', recalcBatchPreview);
+    });
+
+    document.getElementById('batchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('batchName').value.trim();
+      const category = document.getElementById('batchCategory').value.trim() || 'General';
+      const date = document.getElementById('batchDate').value || DEFAULT_TODAY;
+      const notes = document.getElementById('batchNotes').value.trim();
+      const gst = Number(document.getElementById('batchGst').value) || 0;
+      const delivery = Number(document.getElementById('batchDelivery').value) || 0;
+      const extra = Number(document.getElementById('batchExtra').value) || 0;
+      let baseCost = Number(document.getElementById('batchBaseCost').value) || 0;
+
+      const itemRows = Array.from(document.querySelectorAll('#batchItemsContainer .batch-item-row'));
+      let items = [];
+
+      if (itemRows.length > 0) {
+        items = itemRows.map((r, idx) => ({
+          id: 'item-' + Date.now() + '-' + idx,
+          name: r.querySelector('.bi-name').value.trim() || `Item ${idx + 1}`,
+          qty: Number(r.querySelector('.bi-qty').value) || 0,
+          remainingQty: Number(r.querySelector('.bi-qty').value) || 0,
+          buyPrice: Number(r.querySelector('.bi-buy').value) || 0,
+          sellPrice: Number(r.querySelector('.bi-sell').value) || 0,
+          landedCost: 0
+        })).filter(it => it.qty > 0);
+        baseCost = items.reduce((s, it) => s + it.qty * it.buyPrice, 0);
+      } else {
+        const qty = Number(document.getElementById('batchQty').value) || 1;
+        const buyPrice = Number(document.getElementById('batchBuy').value) || (baseCost / qty);
+        const sellPrice = Number(document.getElementById('batchSell').value) || 0;
+        if (baseCost === 0) baseCost = qty * buyPrice;
+        items = [{
+          id: 'item-' + Date.now(),
+          name: name + ' Items',
+          qty,
+          remainingQty: qty,
+          buyPrice,
+          sellPrice,
+          landedCost: 0
+        }];
+      }
+
+      const totalCost = baseCost + gst + delivery + extra;
+      const totalQty = items.reduce((s, it) => s + it.qty, 0);
+      const overheadPerPc = totalQty > 0 ? (totalCost - baseCost) / totalQty : 0;
+      items.forEach(it => {
+        it.landedCost = Number((it.buyPrice + overheadPerPc).toFixed(2));
+      });
+
+      state.batches.unshift({
+        id: 'batch-' + Date.now(),
+        name,
+        category,
+        date,
+        notes,
+        baseCost,
+        gst,
+        delivery,
+        extra,
+        totalCost,
+        items
+      });
+
+      saveState();
+      renderAll();
+      closeAllModals();
+      showToast(`${name} added to inventory`);
+    });
+
+    // DAILY WHATSAPP REPORT
+    function initReportModal() {
+      const input = document.getElementById('reportDateInput');
+      input.value = DEFAULT_TODAY;
+      updateReportText();
+    }
+
+    function updateReportText() {
+      const date = document.getElementById('reportDateInput').value || DEFAULT_TODAY;
+      const m = computeMetrics();
+      const dayEntries = state.entries.filter(e => e.date === date);
+      const daySales = dayEntries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const dayProfit = dayEntries.reduce((s, e) => s + (Number(e.profit) || 0), 0);
+      const dayPcs = dayEntries.reduce((s, e) => s + (Number(e.pieces) || 0), 0);
+
+      const text = [
+        `*LIBAAS Daily Business Report (${date})*`,
+        ``,
+        `Today's Collection: ${fmtSmartINR(daySales)} (${dayPcs} pcs)`,
+        `Today's Tracked Profit: ${fmtINR(dayProfit, 2)}`,
+        ``,
+        `--- Overall Summary ---`,
+        `Total Invested: ${fmtSmartINR(m.totalInvested)}`,
+        `Total Returns: ${fmtSmartINR(m.totalReturns)} (${m.recoveryPct.toFixed(1)}%)`,
+        `To Recover: ${fmtSmartINR(m.toRecover)}`,
+        `Stock Left: ${m.stockLeft} pcs (Est. ${fmtSmartINR(m.estStockValue)})`,
+        `Saleem Balance: ${m.saleemNet >= 0 ? fmtSmartINR(m.saleemNet) + ' advance' : fmtSmartINR(Math.abs(m.saleemNet)) + ' due'}`
+      ].join('\n');
+
+      document.getElementById('reportTextArea').value = text;
+      const num = (state.whatsappNumber || '').replace(/\D/g, '');
+      const waUrl = num
+        ? `https://wa.me/${num}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      document.getElementById('btnOpenWhatsapp').href = waUrl;
+    }
+
+    document.getElementById('reportDateInput').addEventListener('change', updateReportText);
+    document.getElementById('btnCopyReport').addEventListener('click', () => {
+      copyText(document.getElementById('reportTextArea').value);
+      showToast('Daily report copied');
+    });
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // CONFIRMATION MODAL
+    function askConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+    document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+      confirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+      document.getElementById('confirmModal').classList.add('hidden');
+    });
+
+    // SYNC, CSV, JSON, RESET HANDLERS
+    document.getElementById('btnCopySyncCode').addEventListener('click', () => {
+      const code = 'LIBAAS:' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      copyText(code);
+      showToast('Sync code copied! Paste on another device.');
+    });
+
+    document.getElementById('btnPasteSyncCode').addEventListener('click', () => {
+      document.getElementById('syncPasteBox').classList.toggle('hidden');
+    });
+    document.getElementById('btnCancelSyncPaste').addEventListener('click', () => {
+      document.getElementById('syncPasteBox').classList.add('hidden');
+    });
+    document.getElementById('btnConfirmSyncPaste').addEventListener('click', () => {
+      const raw = document.getElementById('syncCodeInput').value.trim();
+      try {
+        const jsonStr = raw.startsWith('LIBAAS:')
+          ? decodeURIComponent(escape(atob(raw.slice(7))))
+          : raw;
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed.batches || !parsed.entries) throw new Error('Invalid format');
+        state = parsed;
+        saveState();
+        renderAll();
+        document.getElementById('syncPasteBox').classList.add('hidden');
+        document.getElementById('syncCodeInput').value = '';
+        showToast('Device data synced!');
+      } catch (err) {
+        showToast('Invalid sync code or JSON');
+      }
+    });
+
+    document.getElementById('btnSaveCloudUrl').addEventListener('click', () => {
+      state.cloudUrl = document.getElementById('cloudUrlInput').value.trim();
+      saveState();
+      showToast('Cloud URL saved');
+    });
+
+    document.getElementById('btnPushCloud').addEventListener('click', async () => {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      if (!url || !url.startsWith('https://')) {
+        showToast('Enter a valid https:// endpoint URL');
+        return;
+      }
+      state.cloudUrl = url;
+      saveState();
+      try {
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showToast('Uploaded to shared cloud');
+      } catch (err) {
+        showToast('Cloud upload failed: check endpoint CORS');
+      }
+    });
+
+    document.getElementById('btnPullCloud').addEventListener('click', async () => {
+      const url = document.getElementById('cloudUrlInput').value.trim();
+      if (!url || !url.startsWith('https://')) {
+        showToast('Enter a valid https:// endpoint URL');
+        return;
+      }
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const parsed = await res.json();
+        if (!parsed || !parsed.batches || !parsed.entries) throw new Error('Invalid data');
+        state = parsed;
+        saveState();
+        renderAll();
+        showToast('Pulled latest cloud data');
+      } catch (err) {
+        showToast('Cloud pull failed: check endpoint CORS');
+      }
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const lines = ['Section,Date,Batch/Title,Item,Qty/Total,Remaining,Buy/Unit,Landed,Sell/Amount,Profit,Mode'];
+      state.batches.forEach(b => {
+        (b.items || []).forEach(it => {
+          lines.push(['STOCK', b.date, `"${b.name}"`, `"${it.name}"`, it.qty, it.remainingQty, it.buyPrice, it.landedCost, it.sellPrice, (it.sellPrice - it.landedCost).toFixed(2), b.category].join(','));
+        });
+      });
+      state.entries.forEach(e => {
+        lines.push(['RETURN', e.date, `"${e.title}"`, `"${e.itemName || ''}"`, e.pieces || '', '', e.unitPrice || '', '', e.amount, e.profit || 0, `"${e.paymentMode}"`].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `libaas-business-tracker-${DEFAULT_TODAY}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `libaas-backup-${DEFAULT_TODAY}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded');
+    });
+
+    document.getElementById('jsonFileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.batches || !parsed.entries) throw new Error('Invalid JSON');
+          state = parsed;
+          saveState();
+          renderAll();
+          showToast('JSON restored successfully');
+        } catch (err) {
+          showToast('Invalid JSON backup file');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnSaveWhatsapp').addEventListener('click', () => {
+      state.whatsappNumber = document.getElementById('whatsappNumberInput').value.trim();
+      saveState();
+      showToast('WhatsApp number saved');
+    });
+
+    document.getElementById('btnResetData').addEventListener('click', () => {
+      askConfirm('Reset Tracker Data?', 'This will restore the original starter entries from your LIBAAS Business Tracker v2 note.', () => {
+        state = getStarterState();
+        saveState();
+        renderAll();
+        showToast('Starter data restored');
+      });
+    });
+
+    // Global Event Wiring
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('btnJumpSaleem').addEventListener('click', () => switchTab('saleem'));
+    document.getElementById('btnQuickAddHeader').addEventListener('click', () => openModal('quick'));
+    document.getElementById('btnOpenReport').addEventListener('click', () => openModal('report'));
+    document.querySelectorAll('[data-open-modal]').forEach(btn => {
+      btn.addEventListener('click', () => openModal(btn.dataset.openModal));
+    });
+    document.querySelectorAll('.close-modal').forEach(btn => {
+      btn.addEventListener('click', closeAllModals);
+    });
+    document.querySelectorAll('.act-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activityFilter = btn.dataset.filter;
+        document.querySelectorAll('.act-filter').forEach(b => {
+          const active = b.dataset.filter === activityFilter;
+          b.classList.toggle('bg-slate-900', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('bg-white', !active);
+          b.classList.toggle('text-slate-600', !active);
+          b.classList.toggle('border', !active);
+          b.classList.toggle('border-slate-200', !active);
+        });
+        renderActivity();
+      });
+    });
+
+    document.getElementById('activityList').addEventListener('click', e => {
+      const delBtn = e.target.closest('[data-delete-entry]');
+      if (!delBtn) return;
+      const id = delBtn.dataset.deleteEntry;
+      askConfirm('Delete Entry?', 'Remove this receipt and restore any deducted item stock?', () => {
+        const idx = state.entries.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          const ent = state.entries[idx];
+          if (ent.batchId && ent.itemId && ent.pieces > 0) {
+            const batch = state.batches.find(b => b.id === ent.batchId);
+            const item = batch && batch.items.find(i => i.id === ent.itemId);
+            if (item) item.remainingQty = Math.min(item.qty, item.remainingQty + ent.pieces);
+          }
+          state.entries.splice(idx, 1);
+          saveState();
+          renderAll();
+          showToast('Entry deleted & stock restored');
+        }
+      });
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
