@@ -207,6 +207,7 @@
       <!-- Filter Pills -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button type="button" data-filter="all" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0">All Entries</button>
+        <button type="button" data-filter="dayclose" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Day Close</button>
         <button type="button" data-filter="sale" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Sales Only</button>
         <button type="button" data-filter="saleem" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">From Partner</button>
         <button type="button" data-filter="owner" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Direct to Owner</button>
@@ -811,10 +812,10 @@
         </button>
       </div>
 
-      <form id="dayCloseForm" class="flex-1 flex flex-col min-h-0">
-        <div class="p-4 overflow-y-auto flex-1 space-y-2.5" id="dayCloseItemsList"></div>
+      <form id="dayCloseForm" class="flex-1 overflow-y-auto min-h-0">
+        <div class="p-4 space-y-2.5" id="dayCloseItemsList"></div>
 
-        <div class="border-t border-slate-200 bg-slate-50/95 p-3.5 space-y-2.5 shrink-0">
+        <div class="border-t border-slate-200 bg-slate-50/95 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between text-xs">
             <span class="text-slate-600">Sold: <strong id="dcTotalSoldPcs" class="text-slate-900">0 pcs</strong></span>
             <span class="text-slate-600">Expected: <strong id="dcExpectedTotal" class="text-slate-900">₹0</strong></span>
@@ -824,7 +825,7 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="dayCloseActualAmount" class="block text-[11px] font-semibold text-slate-700 mb-1">Total Collected (₹) *</label>
-              <input id="dayCloseActualAmount" type="number" min="0" step="0.01" required placeholder="e.g. 5200" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              <input id="dayCloseActualAmount" type="number" min="0" step="any" required placeholder="e.g. 5200" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
             <div>
               <label for="dayCloseDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
@@ -841,11 +842,11 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="dayCloseOwnerAmt" class="block text-[11px] font-semibold text-slate-700 mb-1">With Owner (₹)</label>
-              <input id="dayCloseOwnerAmt" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              <input id="dayCloseOwnerAmt" type="number" min="0" step="any" placeholder="0" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
             <div>
               <label for="dayClosePartnerAmt" class="block text-[11px] font-semibold text-slate-700 mb-1">With <span class="partner-name-text">Partner</span> (₹)</label>
-              <input id="dayClosePartnerAmt" type="number" min="0" step="0.01" value="0" placeholder="0" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              <input id="dayClosePartnerAmt" type="number" min="0" step="any" value="0" placeholder="0" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
           </div>
           <label id="dcPartnerHandedRow" class="hidden flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 cursor-pointer">
@@ -855,7 +856,8 @@
 
           <input id="dayCloseNote" type="text" placeholder="Note (e.g. End of day closing)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500" />
 
-          <button type="submit" id="btnSaveDayClose" class="w-full py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm transition">
+          <p id="dcErrorMsg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
+          <button type="submit" id="btnSaveDayClose" class="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm transition">
             Close Day &amp; Update Stock
           </button>
         </div>
@@ -896,14 +898,14 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-3">
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-3">
     <span id="toastMsg"></span>
     <button id="toastUndoBtn" type="button" class="hidden text-emerald-400 hover:text-emerald-300 font-bold underline">Undo</button>
   </div>
 
   <script>
     const STORAGE_KEY = 'libaas_tracker_v2_state';
-    const DEFAULT_TODAY = '2026-12-11';
+    const DEFAULT_TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
     function getStarterState() {
       return {
@@ -1147,6 +1149,7 @@
 
     let autoPushTimer = null;
     let isSyncingCloud = false;
+    let lastLocalSaveAt = 0;
 
     function setSyncStatus(text, tone = 'emerald') {
       const el = document.getElementById('syncBadgeText');
@@ -1160,6 +1163,7 @@
     function saveState(options = {}) {
       if (!options.preserveTimestamp) {
         state.lastUpdated = new Date().toISOString();
+        lastLocalSaveAt = Date.now();
       }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1208,6 +1212,7 @@
         return;
       }
       if (isSyncingCloud) return;
+      if (silent && Date.now() - lastLocalSaveAt < 5000) return;
       isSyncingCloud = true;
       if (!silent) setSyncStatus('Pulling...', 'amber');
       try {
@@ -1496,6 +1501,8 @@
 
     function renderActivity() {
       const filtered = state.entries.filter(e => {
+        const isDayClose = Boolean(e.fromDayClose || (e.note && e.note.includes('End-of-day')) || (e.title && e.title.startsWith('Day Close')));
+        if (activityFilter === 'dayclose') return isDayClose;
         if (activityFilter === 'sale') return e.fromSale;
         if (activityFilter === 'saleem') return !e.paidToOwner;
         if (activityFilter === 'owner') return e.paidToOwner;
@@ -1511,11 +1518,16 @@
       }
 
       document.getElementById('activityList').innerHTML = filtered.map(e => {
+        const isDcEntry = Boolean(e.fromDayClose || (e.note && e.note.includes('End-of-day')) || (e.title && e.title.startsWith('Day Close')));
+        const dcBadge = isDcEntry
+          ? `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-semibold">Day Close</span>`
+          : '';
+        const pLabel = (state.partnerName || 'Saleem').trim() || 'Saleem';
         const badge = e.paidToOwner
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Paid to owner</span>`
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Paid to owner</span>${dcBadge}`
           : (e.saleemSoldAmount > 0 && e.amount === 0
-            ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">With Saleem</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">Saleem</span>`);
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">With ${pLabel}</span>${dcBadge}`
+            : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${pLabel}</span>${dcBadge}`);
 
         const itemInfo = e.batchName && e.itemName
           ? ` • <strong>${e.batchName}</strong> / ${e.itemName} (${e.pieces} pcs${e.unitPrice ? ` @ ${fmtSmartINR(e.unitPrice)}` : ''})`
@@ -2389,28 +2401,53 @@
 
       const val = Math.min(item.remainingQty, Math.max(0, Number(inp.value) || 0));
       dcCounts[key] = val;
+      const card = inp.closest('.rounded-2xl');
+      if (card) {
+        const sold = Math.max(0, item.remainingQty - val);
+        const statusEl = card.querySelector('p:nth-child(3)');
+        if (statusEl) {
+          statusEl.className = `text-[11px] font-semibold mt-0.5 ${sold > 0 ? 'text-violet-700' : 'text-slate-400'}`;
+          statusEl.textContent = sold > 0 ? `Sold: ${sold} pcs (Est. ${fmtSmartINR(sold * item.sellPrice)})` : 'No change';
+        }
+      }
       recalcDayCloseSummary();
     });
 
     document.getElementById('dayCloseActualAmount').addEventListener('input', () => {
       dcActualManuallyEdited = true;
-      syncDayCloseSplitFromTotal();
-      recalcDayCloseSummary();
-    });
-
-    document.getElementById('dayClosePartnerAmt').addEventListener('input', () => {
+      document.getElementById('dcErrorMsg').classList.add('hidden');
       const total = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
       const partner = Math.min(total, Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0));
       document.getElementById('dayCloseOwnerAmt').value = Number((total - partner).toFixed(2));
       document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+      recalcDayCloseSummary();
+    });
+
+    document.getElementById('dayClosePartnerAmt').addEventListener('input', () => {
+      document.getElementById('dcErrorMsg').classList.add('hidden');
+      const partner = Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0);
+      let total = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
+      if (partner > total) {
+        const owner = Math.max(0, Number(document.getElementById('dayCloseOwnerAmt').value) || 0);
+        total = Number((owner + partner).toFixed(2));
+        document.getElementById('dayCloseActualAmount').value = total;
+        dcActualManuallyEdited = true;
+      } else {
+        document.getElementById('dayCloseOwnerAmt').value = Number((total - partner).toFixed(2));
+      }
+      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+      recalcDayCloseSummary();
     });
 
     document.getElementById('dayCloseOwnerAmt').addEventListener('input', () => {
-      const total = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
-      const owner = Math.min(total, Math.max(0, Number(document.getElementById('dayCloseOwnerAmt').value) || 0));
-      const partner = Number((total - owner).toFixed(2));
-      document.getElementById('dayClosePartnerAmt').value = partner;
+      document.getElementById('dcErrorMsg').classList.add('hidden');
+      const owner = Math.max(0, Number(document.getElementById('dayCloseOwnerAmt').value) || 0);
+      const partner = Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0);
+      const total = Number((owner + partner).toFixed(2));
+      document.getElementById('dayCloseActualAmount').value = total;
+      dcActualManuallyEdited = true;
       document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+      recalcDayCloseSummary();
     });
 
     document.querySelectorAll('.dc-pay-pill').forEach(btn => {
@@ -2430,8 +2467,11 @@
       const noteText = document.getElementById('dayCloseNote').value.trim();
       const pName = (state.partnerName || 'Saleem').trim() || 'Saleem';
 
+      const errEl = document.getElementById('dcErrorMsg');
+      errEl.classList.add('hidden');
       if (Math.abs((ownerAmt + partnerAmt) - actualTotal) > 0.5) {
-        showToast('Owner + Partner amounts must equal Total Collected');
+        errEl.textContent = `Owner (${fmtSmartINR(ownerAmt)}) + Partner (${fmtSmartINR(partnerAmt)}) must equal Total (${fmtSmartINR(actualTotal)})`;
+        errEl.classList.remove('hidden');
         return;
       }
 
@@ -2451,7 +2491,8 @@
       });
 
       if (soldLines.length === 0 && actualTotal <= 0) {
-        showToast('Adjust counted stock or enter collected amount');
+        errEl.textContent = 'Adjust counted stock or enter Total Collected amount';
+        errEl.classList.remove('hidden');
         return;
       }
 
@@ -2464,7 +2505,7 @@
           const id1 = 'ent-' + Date.now() + '-o';
           createdIds.push(id1);
           state.entries.unshift({
-            id: id1, date, title: noteText || 'Day Close (Owner)', note: 'End-of-day tally',
+            id: id1, date, title: noteText || 'Day Close (Owner)', note: 'End-of-day tally', fromDayClose: true,
             paymentMode: dcPayMode, amount: ownerAmt, paidToOwner: true, fromSale: true,
             saleemSoldAmount: 0, batchId: null, batchName: null, itemId: null, itemName: null,
             pieces: 0, unitPrice: 0, profit: 0
@@ -2474,7 +2515,7 @@
           const id2 = 'ent-' + Date.now() + '-p';
           createdIds.push(id2);
           state.entries.unshift({
-            id: id2, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally',
+            id: id2, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally', fromDayClose: true,
             paymentMode: dcPayMode, amount: partnerHanded ? partnerAmt : 0, paidToOwner: false, fromSale: true,
             saleemSoldAmount: partnerHanded ? 0 : partnerAmt, batchId: null, batchName: null, itemId: null, itemName: null,
             pieces: 0, unitPrice: 0, profit: 0
@@ -2484,7 +2525,7 @@
         let allocatedTotal = 0;
         soldLines.forEach((line, idx) => {
           const batch = state.batches.find(b => b.id === line.batchId);
-          const item = batch && batch.items.find(i => i.id === line.itemId);
+          const item = batch && batch.items.find(i => i.id === line.id);
           if (!item) return;
           item.remainingQty -= line.sold;
 
@@ -2510,7 +2551,7 @@
             const idO = 'ent-' + Date.now() + '-' + idx + 'o';
             createdIds.push(idO);
             state.entries.unshift({
-              id: idO, date, title: `${baseTitle} (Owner)`, note: 'End-of-day stock tally',
+              id: idO, date, title: `${baseTitle} (Owner)`, note: 'End-of-day stock tally', fromDayClose: true,
               paymentMode: dcPayMode, amount: oAmt, paidToOwner: true, fromSale: true, saleemSoldAmount: 0,
               batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
               pieces: oPcs, unitPrice: oPcs > 0 ? Number((oAmt / oPcs).toFixed(2)) : 0,
@@ -2520,7 +2561,7 @@
             const idP = 'ent-' + Date.now() + '-' + idx + 'p';
             createdIds.push(idP);
             state.entries.unshift({
-              id: idP, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally',
+              id: idP, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
               paymentMode: dcPayMode, amount: partnerHanded ? pAmt : 0, paidToOwner: false, fromSale: true,
               saleemSoldAmount: partnerHanded ? 0 : pAmt,
               batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
@@ -2532,7 +2573,7 @@
             const entId = 'ent-' + Date.now() + '-' + idx;
             createdIds.push(entId);
             state.entries.unshift({
-              id: entId, date, title: isOwnerOnly ? baseTitle : `${baseTitle} (${pName})`, note: 'End-of-day stock tally',
+              id: entId, date, title: isOwnerOnly ? baseTitle : `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
               paymentMode: dcPayMode,
               amount: (isOwnerOnly || partnerHanded) ? lineTotal : 0,
               paidToOwner: isOwnerOnly,
@@ -2551,7 +2592,12 @@
       renderAll();
       closeAllModals();
 
-      showToast(`Day closed • ${fmtSmartINR(actualTotal)} recorded`, () => {
+      const totalSoldNow = soldLines.reduce((acc, l) => acc + l.sold, 0);
+      const summaryParts = [];
+      if (totalSoldNow > 0) summaryParts.push(`-${totalSoldNow} pcs`);
+      if (ownerAmt > 0) summaryParts.push(`Owner ${fmtSmartINR(ownerAmt)}`);
+      if (partnerAmt > 0) summaryParts.push(`${pName} ${fmtSmartINR(partnerAmt)}${partnerHanded ? '' : ' (Due)'}`);
+      showToast(`Day closed: ${summaryParts.join(' • ') || fmtSmartINR(actualTotal)}`, () => {
         createdIds.forEach(id => {
           const idx = state.entries.findIndex(x => x.id === id);
           if (idx !== -1) {
