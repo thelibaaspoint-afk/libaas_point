@@ -40,6 +40,10 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btnLockApp" type="button" title="Lock App / PIN Security" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold transition">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span id="lockBtnLabel" class="hidden sm:inline">PIN</span>
+        </button>
         <button id="btnOpenReport" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Daily Report</span>
@@ -57,7 +61,7 @@
       <div class="max-w-5xl mx-auto px-4 flex items-center gap-1" id="desktopNav">
         <button type="button" data-tab="overview" class="nav-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600">Overview</button>
         <button type="button" data-tab="activity" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Returns &amp; Sales</button>
-        <button type="button" data-tab="saleem" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Saleem's Ledger</button>
+        <button type="button" data-tab="saleem" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Partner Ledger</button>
         <button type="button" data-tab="inventory" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Stock Batches</button>
         <button type="button" data-tab="sync" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Sync &amp; Export</button>
       </div>
@@ -69,31 +73,43 @@
 
     <!-- OVERVIEW TAB -->
     <section id="tab-overview" class="tab-panel space-y-4">
-      <!-- Top 4 KPI Cards -->
+      <!-- Top 4 KPI Cards (Tap for details) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total Investment</p>
+        <button type="button" data-kpi-detail="invested" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm hover:border-emerald-300 hover:shadow-md active:scale-[0.99] transition">
+          <div class="flex items-center justify-between gap-1">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total Investment</p>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          </div>
           <p id="kpiInvested" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">₹35,350</p>
           <p id="kpiAvgCost" class="text-xs text-slate-500 mt-1">Avg cost: ₹147.29/pc</p>
-        </div>
+        </button>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total Returns</p>
+        <button type="button" data-kpi-detail="returns" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm hover:border-emerald-300 hover:shadow-md active:scale-[0.99] transition">
+          <div class="flex items-center justify-between gap-1">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Total Returns</p>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          </div>
           <p id="kpiReturns" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">₹16,180</p>
           <p id="kpiReceipts" class="text-xs text-slate-500 mt-1">9 receipts</p>
-        </div>
+        </button>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">To Recover</p>
+        <button type="button" data-kpi-detail="recover" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm hover:border-emerald-300 hover:shadow-md active:scale-[0.99] transition">
+          <div class="flex items-center justify-between gap-1">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">To Recover</p>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          </div>
           <p id="kpiToRecover" class="text-xl sm:text-2xl font-bold text-amber-600 mt-1">₹19,170</p>
           <p id="kpiTrackedProfit" class="text-xs text-emerald-700 font-medium mt-1">Tracked profit: ₹4,854.14</p>
-        </div>
+        </button>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Stock On Hand</p>
+        <button type="button" data-kpi-detail="stock" class="text-left bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm hover:border-emerald-300 hover:shadow-md active:scale-[0.99] transition">
+          <div class="flex items-center justify-between gap-1">
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Stock On Hand</p>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          </div>
           <p id="kpiStockLeft" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">169 pcs left</p>
           <p id="kpiStockValue" class="text-xs text-slate-500 mt-1">Est. value: ₹36,846.40</p>
-        </div>
+        </button>
       </div>
 
       <!-- Capital Recovery Progress -->
@@ -115,7 +131,7 @@
       <button type="button" id="btnJumpSaleem" class="w-full text-left bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4 shadow-sm hover:opacity-95 transition flex items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Saleem's Account</span>
+            <span id="overviewPartnerTitle" class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Partner Account</span>
             <span id="overviewSaleemBadge" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">₹12,000 advance</span>
           </div>
           <p id="overviewSaleemSub" class="text-xs sm:text-sm text-indigo-50 mt-1">Sold ₹0 • Handed over ₹12,000 • Tap for daily account</p>
@@ -124,7 +140,13 @@
       </button>
 
       <!-- Quick Action Row -->
-      <div class="grid grid-cols-3 gap-2.5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <button type="button" data-open-modal="dayclose" class="bg-white hover:bg-violet-50 border border-violet-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-center transition shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-800">Day Close</span>
+        </button>
         <button type="button" data-open-modal="sale" class="bg-white hover:bg-emerald-50 border border-slate-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-center transition shadow-sm">
           <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
             <i data-lucide="shopping-bag" class="w-4 h-4"></i>
@@ -186,7 +208,7 @@
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         <button type="button" data-filter="all" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0">All Entries</button>
         <button type="button" data-filter="sale" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Sales Only</button>
-        <button type="button" data-filter="saleem" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">From Saleem</button>
+        <button type="button" data-filter="saleem" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">From Partner</button>
         <button type="button" data-filter="owner" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Direct to Owner</button>
       </div>
 
@@ -197,7 +219,7 @@
     <section id="tab-saleem" class="tab-panel hidden space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Saleem's Account</h2>
+          <h2 id="partnerTabHeading" class="text-base font-bold text-slate-900">Partner Account</h2>
           <p class="text-xs text-slate-500">Collections, direct owner payments &amp; daily balance</p>
         </div>
         <button type="button" data-open-modal="return" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Handover</button>
@@ -205,7 +227,7 @@
 
       <div class="grid grid-cols-2 gap-3">
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-          <p class="text-[11px] font-medium text-slate-500">Sold, money with Saleem</p>
+          <p id="partnerWithLabel" class="text-[11px] font-medium text-slate-500">Sold, money with Partner</p>
           <p id="saleemWithHim" class="text-xl font-bold text-slate-900 mt-1">₹0</p>
         </div>
         <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
@@ -289,6 +311,13 @@
           <p class="text-xs text-slate-500">Connect a public/CORS-enabled HTTPS JSON endpoint (e.g. Firebase Realtime DB <code class="bg-slate-100 px-1 rounded">.json</code> URL) for automatic cross-device sync.</p>
         </div>
         <input id="cloudUrlInput" type="url" placeholder="https://your-project.firebaseio.com/libaas.json" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <label class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Auto-Sync on Every Change</p>
+            <p class="text-[11px] text-slate-500">Automatically uploads edits and pulls updates on open</p>
+          </div>
+          <input id="autoSyncToggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+        </label>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btnSaveCloudUrl" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Save URL</button>
           <button type="button" id="btnPushCloud" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">Upload to Cloud</button>
@@ -324,6 +353,57 @@
         </div>
       </div>
 
+      <!-- App Security (PIN Lock) -->
+      <div id="securityCard" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-800">App Security (PIN Lock)</h3>
+              <p class="text-xs text-slate-500">4–6 digit PIN synced across your devices</p>
+            </div>
+          </div>
+          <span id="pinStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Not Set</span>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter 4–6 digit PIN" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="button" id="btnSavePin" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0">Save PIN</button>
+        </div>
+
+        <label class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Auto-Lock on Reopen</p>
+            <p class="text-[11px] text-slate-500">Require PIN when opening or returning after 5 min</p>
+          </div>
+          <input id="autoLockToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+        </label>
+
+        <div id="pinActionsRow" class="hidden flex items-center justify-between pt-1">
+          <button type="button" id="btnLockNow" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Lock Now</button>
+          <button type="button" id="btnRemovePin" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Remove PIN</button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-2.5">
+          <div>
+            <label for="partnerNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Active Sales Partner Name</label>
+            <div class="flex gap-2">
+              <input id="partnerNameInput" type="text" placeholder="e.g. Saleem, Field Partner" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="button" id="btnSavePartnerName" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save</button>
+            </div>
+          </div>
+          <div>
+            <label for="roleModeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Access Role Mode</label>
+            <select id="roleModeSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="owner">Super Admin / Owner (Full Access &amp; Margins)</option>
+              <option value="staff">Staff Mode (POS &amp; Returns Only — Hides Cost/Profit)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
       <!-- Reset Data -->
       <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm flex items-center justify-between gap-3">
         <div>
@@ -335,6 +415,12 @@
     </section>
 
   </main>
+
+  <!-- Thumb-Zone Quick Sale FAB -->
+  <button id="btnFloatingNewSale" type="button" aria-label="New Sale" class="fixed bottom-16 right-4 md:bottom-6 md:right-6 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold shadow-lg shadow-emerald-600/30 transition">
+    <i data-lucide="plus" class="w-4 h-4"></i>
+    <span>New Sale</span>
+  </button>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5">
@@ -349,7 +435,7 @@
       </button>
       <button type="button" data-tab="saleem" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
         <i data-lucide="wallet" class="w-5 h-5"></i>
-        <span class="text-[10px] font-medium mt-0.5">Saleem</span>
+        <span class="text-[10px] font-medium mt-0.5">Partner</span>
       </button>
       <button type="button" data-tab="inventory" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
         <i data-lucide="boxes" class="w-5 h-5"></i>
@@ -369,9 +455,13 @@
         <h3 class="text-sm font-bold text-slate-900">Quick Action</h3>
         <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
+      <button type="button" data-open-modal="dayclose" class="w-full p-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-left flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center"><i data-lucide="clipboard-check" class="w-4 h-4"></i></div>
+        <div><p class="text-sm font-bold text-slate-900">Day Close (Stock Tally)</p><p class="text-xs text-slate-500">Enter remaining stock &amp; total cash/UPI collected</p></div>
+      </button>
       <button type="button" data-open-modal="sale" class="w-full p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-left flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></div>
-        <div><p class="text-sm font-bold text-slate-900">Add Sale</p><p class="text-xs text-slate-500">Deducts stock &amp; logs profit</p></div>
+        <div><p class="text-sm font-bold text-slate-900">Add Sale</p><p class="text-xs text-slate-500">Quick-tap individual sale</p></div>
       </button>
       <button type="button" data-open-modal="return" class="w-full p-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-left flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i data-lucide="indian-rupee" class="w-4 h-4"></i></div>
@@ -384,63 +474,63 @@
     </div>
   </div>
 
-  <!-- ADD SALE MODAL -->
-  <div id="saleModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl max-h-[90vh] flex flex-col shadow-xl">
-      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Add Sales</h3>
-        <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+  <!-- QUICK-TAP POS SALE SHEET (Concept A) -->
+  <div id="saleModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Compact Header -->
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <h3 class="text-base font-bold text-slate-900">New Sale</h3>
+          <button type="button" id="btnToggleSaleDate" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700">
+            <span id="saleDateLabel">Today</span> ▾
+          </button>
+        </div>
+        <button type="button" aria-label="Close New Sale" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
       </div>
-      <form id="saleForm" class="p-4 space-y-3.5 overflow-y-auto">
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-700">Items sold (each deducts its stock)</label>
-            <button type="button" id="btnAddSaleLine" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">+ Add Item</button>
+
+      <!-- Collapsible Date Input -->
+      <div id="saleDateRow" class="hidden px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <label for="saleDate" class="text-xs font-semibold text-slate-600">Sale Date</label>
+        <input id="saleDate" type="date" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-white" />
+      </div>
+
+      <!-- Scrollable Active Item Grid -->
+      <form id="saleForm" class="flex-1 flex flex-col min-h-0">
+        <div class="p-4 overflow-y-auto flex-1 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <input id="posSearchInput" type="search" placeholder="Search items or batch..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <div id="saleLinesContainer" class="space-y-2"></div>
+          <p class="text-[11px] font-medium text-slate-500">Tap an item to add 1 pc. Use -/+ for qty and -10/+10 for ₹ price.</p>
+          <div id="posItemGrid" class="grid grid-cols-2 gap-2.5"></div>
         </div>
 
-        <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-slate-500">Bill Total</p>
-            <p id="saleBillTotal" class="text-lg font-bold text-slate-900">₹0</p>
+        <!-- Sticky Bottom Checkout Bar -->
+        <div class="border-t border-slate-200 bg-slate-50/95 p-3.5 space-y-2.5 shrink-0">
+          <!-- Payment Pills -->
+          <div class="flex items-center gap-1.5" role="group" aria-label="Payment mode">
+            <button type="button" data-pos-pay="Cash" class="pos-pay-pill flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">Cash</button>
+            <button type="button" data-pos-pay="UPI / Online" class="pos-pay-pill flex-1 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition">UPI</button>
+            <button type="button" data-pos-pay="Mixed" class="pos-pay-pill flex-1 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition">Mixed</button>
           </div>
-          <div class="text-right">
-            <p class="text-xs text-slate-500">Est. Profit</p>
-            <p id="saleBillProfit" class="text-sm font-bold text-emerald-600">+₹0</p>
+
+          <!-- Holder Pills + Optional Note Chip -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="group" aria-label="Money received by">
+            <button type="button" data-pos-holder="owner" class="pos-holder-pill px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white shrink-0 transition">Owner</button>
+            <button type="button" data-pos-holder="saleem_handed" class="pos-holder-pill px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 transition"><span class="partner-name-text">Partner</span> (Handed)</button>
+            <button type="button" data-pos-holder="saleem_pending" class="pos-holder-pill px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 transition"><span class="partner-name-text">Partner</span> (Due)</button>
+            <button type="button" id="btnToggleSaleNote" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">+ Note</button>
           </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
-            <input id="saleDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
-            <select id="salePaymentMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
-              <option value="Cash">Cash</option>
-              <option value="UPI / Online">UPI / Online</option>
-              <option value="Mixed">Mixed</option>
-            </select>
-          </div>
-        </div>
+          <input id="saleNote" type="text" placeholder="Customer or note (e.g. Imtiyaz)" class="hidden w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Money Received By</label>
-          <select id="saleReceivedBy" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
-            <option value="owner">Paid directly to owner</option>
-            <option value="saleem_handed">Saleem (handed over to owner)</option>
-            <option value="saleem_pending">Saleem (money with Saleem)</option>
-          </select>
-        </div>
+          <p id="posLossWarning" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-center"></p>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Customer / Note</label>
-          <input id="saleNote" type="text" placeholder="e.g. Imtiyaz, Walk-in customer" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          <button type="submit" id="btnPosSave" aria-live="polite" disabled class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:text-slate-500 text-white text-sm font-bold shadow-sm transition">
+            Tap an item above to start
+          </button>
         </div>
-
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">Save Sale</button>
       </form>
     </div>
   </div>
@@ -632,8 +722,184 @@
     </div>
   </div>
 
+  <!-- KPI DETAIL MODAL -->
+  <div id="kpiDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="kpiDetailTitle" class="text-base font-bold text-slate-900">Details</h3>
+          <p id="kpiDetailSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" aria-label="Close details" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="kpiDetailBody" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+      <div id="kpiDetailFooter" class="px-4 py-3 border-t border-slate-100 bg-slate-50 flex justify-end gap-2 shrink-0">
+        <button type="button" class="close-modal px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">Close</button>
+        <button type="button" id="kpiDetailActionBtn" class="hidden px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT LEDGER ENTRY MODAL -->
+  <div id="editEntryModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold text-slate-900">Edit Ledger Entry</h3>
+        <button type="button" aria-label="Close edit entry" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="editEntryForm" class="p-4 space-y-3 overflow-y-auto">
+        <input type="hidden" id="editEntryId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Title / Description *</label>
+          <input id="editEntryTitle" type="text" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label>
+            <input id="editEntryAmount" type="number" min="0" step="0.01" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input id="editEntryDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <select id="editEntryMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="Cash">Cash</option>
+              <option value="UPI / Online">UPI / Online</option>
+              <option value="Mixed">Mixed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Collected By</label>
+            <select id="editEntryHolder" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="owner">Paid directly to owner</option>
+              <option value="saleem_handed">Partner (handed over)</option>
+              <option value="saleem_pending">Partner (sold, money due)</option>
+            </select>
+          </div>
+        </div>
+        <div id="editEntryPiecesRow" class="hidden">
+          <label id="editEntryItemLabel" class="block text-xs font-semibold text-slate-700 mb-1">Pieces Sold</label>
+          <input id="editEntryPieces" type="number" min="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Note</label>
+          <input id="editEntryNote" type="text" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DAY CLOSE (END-OF-DAY STOCK TALLY) MODAL -->
+  <div id="dayCloseModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Day Close • Stock Tally</h3>
+          <p class="text-[11px] text-slate-500">Count remaining pieces &amp; enter total collected</p>
+        </div>
+        <button type="button" aria-label="Close Day Close" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="dayCloseForm" class="flex-1 flex flex-col min-h-0">
+        <div class="p-4 overflow-y-auto flex-1 space-y-2.5" id="dayCloseItemsList"></div>
+
+        <div class="border-t border-slate-200 bg-slate-50/95 p-3.5 space-y-2.5 shrink-0">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-600">Sold: <strong id="dcTotalSoldPcs" class="text-slate-900">0 pcs</strong></span>
+            <span class="text-slate-600">Expected: <strong id="dcExpectedTotal" class="text-slate-900">₹0</strong></span>
+            <span id="dcVarianceBadge" class="font-semibold text-slate-500"></span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="dayCloseActualAmount" class="block text-[11px] font-semibold text-slate-700 mb-1">Total Collected (₹) *</label>
+              <input id="dayCloseActualAmount" type="number" min="0" step="0.01" required placeholder="e.g. 5200" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div>
+              <label for="dayCloseDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
+              <input id="dayCloseDate" type="date" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5" role="group" aria-label="Day close payment mode">
+            <button type="button" data-dc-pay="Cash" class="dc-pay-pill flex-1 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition">Cash</button>
+            <button type="button" data-dc-pay="UPI / Online" class="dc-pay-pill flex-1 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition">UPI</button>
+            <button type="button" data-dc-pay="Mixed" class="dc-pay-pill flex-1 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition">Mixed</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="dayCloseOwnerAmt" class="block text-[11px] font-semibold text-slate-700 mb-1">With Owner (₹)</label>
+              <input id="dayCloseOwnerAmt" type="number" min="0" step="0.01" placeholder="0" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+            <div>
+              <label for="dayClosePartnerAmt" class="block text-[11px] font-semibold text-slate-700 mb-1">With <span class="partner-name-text">Partner</span> (₹)</label>
+              <input id="dayClosePartnerAmt" type="number" min="0" step="0.01" value="0" placeholder="0" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+            </div>
+          </div>
+          <label id="dcPartnerHandedRow" class="hidden flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 cursor-pointer">
+            <span class="text-[11px] font-medium text-slate-700"><span class="partner-name-text">Partner</span>'s share already handed over to owner?</span>
+            <input id="dcPartnerHanded" type="checkbox" class="w-4 h-4 accent-violet-600 rounded" />
+          </label>
+
+          <input id="dayCloseNote" type="text" placeholder="Note (e.g. End of day closing)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500" />
+
+          <button type="submit" id="btnSaveDayClose" class="w-full py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm transition">
+            Close Day &amp; Update Stock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PIN LOCK OVERLAY -->
+  <div id="pinLockOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-center space-y-5">
+      <div class="space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-sm">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-base font-bold text-slate-900 pt-1">LIBAAS Locked</h2>
+        <p id="pinPromptMsg" class="text-xs text-slate-500">Enter your security PIN to continue</p>
+      </div>
+
+      <div id="pinDots" class="flex items-center justify-center gap-2.5 h-6"></div>
+
+      <div class="grid grid-cols-3 gap-2.5" id="pinKeypad">
+        <button type="button" data-pin-key="1" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">1</button>
+        <button type="button" data-pin-key="2" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">2</button>
+        <button type="button" data-pin-key="3" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">3</button>
+        <button type="button" data-pin-key="4" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">4</button>
+        <button type="button" data-pin-key="5" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">5</button>
+        <button type="button" data-pin-key="6" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">6</button>
+        <button type="button" data-pin-key="7" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">7</button>
+        <button type="button" data-pin-key="8" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">8</button>
+        <button type="button" data-pin-key="9" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">9</button>
+        <button type="button" id="pinKeyClear" class="py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-500">Clear</button>
+        <button type="button" data-pin-key="0" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">0</button>
+        <button type="button" id="pinKeyBack" class="py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-sm font-bold text-slate-600">⌫</button>
+      </div>
+
+      <button type="button" id="btnPinUnlock" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Unlock</button>
+    </div>
+  </div>
+
   <!-- TOAST -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-3">
+    <span id="toastMsg"></span>
+    <button id="toastUndoBtn" type="button" class="hidden text-emerald-400 hover:text-emerald-300 font-bold underline">Undo</button>
+  </div>
 
   <script>
     const STORAGE_KEY = 'libaas_tracker_v2_state';
@@ -879,13 +1145,101 @@
       return getStarterState();
     }
 
-    function saveState() {
-      state.lastUpdated = new Date().toISOString();
+    let autoPushTimer = null;
+    let isSyncingCloud = false;
+
+    function setSyncStatus(text, tone = 'emerald') {
+      const el = document.getElementById('syncBadgeText');
+      if (!el) return;
+      el.textContent = text;
+      el.className = tone === 'amber'
+        ? 'text-amber-600 font-medium'
+        : (tone === 'rose' ? 'text-rose-600 font-medium' : 'text-emerald-600 font-medium');
+    }
+
+    function saveState(options = {}) {
+      if (!options.preserveTimestamp) {
+        state.lastUpdated = new Date().toISOString();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
       const badge = document.getElementById('lastSavedLabel');
       if (badge) badge.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      if (!options.skipCloudPush && state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
+        setSyncStatus('Syncing...', 'amber');
+        clearTimeout(autoPushTimer);
+        autoPushTimer = setTimeout(() => {
+          pushToCloud(true);
+        }, 350);
+      }
+    }
+
+    async function pushToCloud(silent = false) {
+      const url = (state.cloudUrl || '').trim();
+      if (!url || !url.startsWith('https://')) {
+        if (!silent) showToast('Enter a valid https:// endpoint URL');
+        return;
+      }
+      isSyncingCloud = true;
+      setSyncStatus('Syncing...', 'amber');
+      try {
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('Cloud Synced', 'emerald');
+        if (!silent) showToast('Uploaded to shared cloud');
+      } catch (err) {
+        setSyncStatus('Sync failed', 'rose');
+        if (!silent) showToast('Cloud upload failed (' + (err.message || 'network') + ')');
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function pullFromCloud(silent = false) {
+      const url = (state.cloudUrl || '').trim();
+      if (!url || !url.startsWith('https://')) {
+        if (!silent) showToast('Enter a valid https:// endpoint URL');
+        return;
+      }
+      if (isSyncingCloud) return;
+      isSyncingCloud = true;
+      if (!silent) setSyncStatus('Pulling...', 'amber');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const parsed = await res.json();
+        if (!parsed || !Array.isArray(parsed.batches) || !Array.isArray(parsed.entries)) {
+          if (silent) {
+            setSyncStatus('Cloud Synced', 'emerald');
+            return;
+          }
+          throw new Error('No cloud data found yet');
+        }
+        const remoteTime = parsed.lastUpdated ? Date.parse(parsed.lastUpdated) : 0;
+        const localTime = state.lastUpdated ? Date.parse(state.lastUpdated) : 0;
+        if (!silent || remoteTime > localTime) {
+          const localUrl = state.cloudUrl;
+          const localAuto = state.autoSync;
+          state = parsed;
+          if (!state.cloudUrl) state.cloudUrl = localUrl;
+          if (state.autoSync === undefined) state.autoSync = localAuto;
+          saveState({ skipCloudPush: true, preserveTimestamp: true });
+          renderAll();
+          if (!silent) showToast('Pulled latest cloud data');
+        }
+        setSyncStatus('Cloud Synced', 'emerald');
+      } catch (err) {
+        setSyncStatus('Sync failed', 'rose');
+        if (!silent) showToast('Cloud pull failed (' + (err.message || 'network') + ')');
+      } finally {
+        isSyncingCloud = false;
+      }
     }
 
     function fmtINR(num, decimals = 0) {
@@ -904,13 +1258,33 @@
       return fmtINR(n, isWhole ? 0 : 2);
     }
 
-    function showToast(msg) {
+    let toastUndoHandler = null;
+    function showToast(msg, onUndo = null) {
       const el = document.getElementById('toast');
-      el.textContent = msg;
+      const msgEl = document.getElementById('toastMsg');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      msgEl.textContent = msg;
+      toastUndoHandler = onUndo;
+      if (onUndo) {
+        undoBtn.classList.remove('hidden');
+      } else {
+        undoBtn.classList.add('hidden');
+      }
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        toastUndoHandler = null;
+      }, onUndo ? 4000 : 2600);
     }
+    document.getElementById('toastUndoBtn').addEventListener('click', () => {
+      if (toastUndoHandler) {
+        const fn = toastUndoHandler;
+        toastUndoHandler = null;
+        document.getElementById('toast').classList.add('hidden');
+        fn();
+      }
+    });
 
     function computeMetrics() {
       let totalInvested = 0;
@@ -1170,7 +1544,10 @@
             </div>
             <div class="text-right shrink-0 flex flex-col items-end gap-1">
               ${amountDisplay}
-              <button type="button" data-delete-entry="${e.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+              <div class="flex items-center gap-2.5">
+                <button type="button" data-edit-entry="${e.id}" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">Edit</button>
+                <button type="button" data-delete-entry="${e.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+              </div>
             </div>
           </div>
         `;
@@ -1286,6 +1663,50 @@
     function renderSyncInputs() {
       document.getElementById('whatsappNumberInput').value = state.whatsappNumber || '';
       document.getElementById('cloudUrlInput').value = state.cloudUrl || '';
+      const toggle = document.getElementById('autoSyncToggle');
+      if (toggle) toggle.checked = state.autoSync !== false;
+      renderSecurityUI();
+    }
+
+    function applyPartnerAndRoleUI() {
+      const pName = (state.partnerName || 'Saleem').trim() || 'Saleem';
+      const ovTitle = document.getElementById('overviewPartnerTitle');
+      if (ovTitle) ovTitle.textContent = `${pName} • Partner Account`;
+      const tabHead = document.getElementById('partnerTabHeading');
+      if (tabHead) tabHead.textContent = `${pName} • Partner Account`;
+      const withLbl = document.getElementById('partnerWithLabel');
+      if (withLbl) withLbl.textContent = `Sold, money with ${pName}`;
+      document.querySelectorAll('.partner-name-text').forEach(el => { el.textContent = pName; });
+
+      const pInput = document.getElementById('partnerNameInput');
+      if (pInput) pInput.value = pName;
+      const roleSel = document.getElementById('roleModeSelect');
+      const role = state.roleMode || 'owner';
+      if (roleSel) roleSel.value = role;
+
+      const isStaff = role === 'staff';
+      const profitEl = document.getElementById('kpiTrackedProfit');
+      if (profitEl) profitEl.classList.toggle('hidden', isStaff);
+      const avgCostEl = document.getElementById('kpiAvgCost');
+      if (avgCostEl) avgCostEl.classList.toggle('hidden', isStaff);
+    }
+
+    function renderSecurityUI() {
+      applyPartnerAndRoleUI();
+      const hasPin = Boolean(state.security && state.security.pinHash);
+      const badge = document.getElementById('pinStatusBadge');
+      const actionsRow = document.getElementById('pinActionsRow');
+      const lockLabel = document.getElementById('lockBtnLabel');
+      const autoLockToggle = document.getElementById('autoLockToggle');
+      if (badge) {
+        badge.textContent = hasPin ? 'PIN Active' : 'Not Set';
+        badge.className = hasPin
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold'
+          : 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold';
+      }
+      if (actionsRow) actionsRow.classList.toggle('hidden', !hasPin);
+      if (lockLabel) lockLabel.textContent = hasPin ? 'Lock' : 'Set PIN';
+      if (autoLockToggle) autoLockToggle.checked = !(state.security && state.security.autoLock === false);
     }
 
     function switchTab(tabName) {
@@ -1311,9 +1732,144 @@
 
     // Modal helpers
     function closeAllModals() {
-      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
+      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
       });
+    }
+
+    let kpiActionTab = null;
+    function openKpiDetail(kind) {
+      closeAllModals();
+      const m = computeMetrics();
+      const isStaff = state.roleMode === 'staff';
+      const titleEl = document.getElementById('kpiDetailTitle');
+      const subEl = document.getElementById('kpiDetailSubtitle');
+      const bodyEl = document.getElementById('kpiDetailBody');
+      const actionBtn = document.getElementById('kpiDetailActionBtn');
+      kpiActionTab = null;
+      actionBtn.classList.add('hidden');
+
+      if (kind === 'invested') {
+        titleEl.textContent = 'Total Investment Breakdown';
+        subEl.textContent = `${fmtSmartINR(m.totalInvested)} across ${state.batches.length} batches (${m.totalQty} pcs)`;
+        bodyEl.innerHTML = `
+          <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5">
+            <p class="text-[11px] font-bold uppercase text-slate-500 mb-1">Where the money went</p>
+            <div class="flex justify-between"><span>Base cost</span><strong>${isStaff ? 'Hidden' : fmtSmartINR(m.baseCost)}</strong></div>
+            <div class="flex justify-between"><span>GST</span><strong>${isStaff ? 'Hidden' : fmtSmartINR(m.gst)}</strong></div>
+            <div class="flex justify-between"><span>Delivery</span><strong>${isStaff ? 'Hidden' : fmtSmartINR(m.delivery)}</strong></div>
+            <div class="flex justify-between"><span>Additional expenses</span><strong>${isStaff ? 'Hidden' : fmtSmartINR(m.extra)}</strong></div>
+            <div class="flex justify-between pt-1.5 border-t border-slate-200 text-sm"><span>Total Invested</span><strong>${fmtSmartINR(m.totalInvested)}</strong></div>
+          </div>
+          <div class="space-y-2">
+            <p class="text-[11px] font-bold uppercase text-slate-500">By Batch</p>
+            ${state.batches.map(b => {
+              const qty = (b.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0);
+              const landed = qty > 0 ? b.totalCost / qty : 0;
+              return `
+                <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-slate-900">${b.name}</p>
+                    <p class="text-slate-500">${b.category || 'General'} • ${b.date} • ${qty} pcs${isStaff ? '' : ` • ${fmtINR(landed, 2)}/pc landed`}</p>
+                  </div>
+                  <strong class="text-slate-900">${fmtSmartINR(b.totalCost)}</strong>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        kpiActionTab = 'inventory';
+        actionBtn.textContent = 'Open Stock Batches';
+        actionBtn.classList.remove('hidden');
+      } else if (kind === 'returns') {
+        titleEl.textContent = 'Total Returns Breakdown';
+        const receiptEntries = state.entries.filter(e => (Number(e.amount) || 0) > 0);
+        subEl.textContent = `${fmtSmartINR(m.totalReturns)} from ${receiptEntries.length} receipts`;
+        const byMode = {};
+        receiptEntries.forEach(e => {
+          byMode[e.paymentMode] = (byMode[e.paymentMode] || 0) + (Number(e.amount) || 0);
+        });
+        bodyEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-emerald-50 rounded-xl p-3">
+              <p class="text-slate-500">Paid to Owner</p>
+              <p class="text-sm font-bold text-emerald-700 mt-0.5">${fmtSmartINR(m.paidToOwner)}</p>
+            </div>
+            <div class="bg-indigo-50 rounded-xl p-3">
+              <p class="text-slate-500">From ${state.partnerName || 'Saleem'}</p>
+              <p class="text-sm font-bold text-indigo-700 mt-0.5">${fmtSmartINR(m.handedOverBySaleem)}</p>
+            </div>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-3 space-y-1.5">
+            <p class="text-[11px] font-bold uppercase text-slate-500">By Payment Mode</p>
+            ${Object.entries(byMode).map(([mode, val]) => `<div class="flex justify-between"><span>${mode}</span><strong>${fmtSmartINR(val)}</strong></div>`).join('')}
+          </div>
+          <div class="space-y-1.5">
+            <p class="text-[11px] font-bold uppercase text-slate-500">Recent Receipts</p>
+            ${receiptEntries.slice(0, 5).map(e => `
+              <div class="p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 truncate">${e.title}</p>
+                  <p class="text-slate-500">${e.date} • ${e.paymentMode}</p>
+                </div>
+                <strong class="text-emerald-600 shrink-0">+${fmtSmartINR(e.amount)}</strong>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        kpiActionTab = 'activity';
+        actionBtn.textContent = 'View All Returns';
+        actionBtn.classList.remove('hidden');
+      } else if (kind === 'recover') {
+        titleEl.textContent = 'Capital Recovery Details';
+        subEl.textContent = `${m.recoveryPct.toFixed(1)}% recovered so far`;
+        const projectedSurplus = (m.totalReturns + m.estStockValue) - m.totalInvested;
+        bodyEl.innerHTML = `
+          <div class="bg-slate-50 rounded-2xl p-3 space-y-2">
+            <div class="flex justify-between"><span>Total Invested</span><strong>${fmtSmartINR(m.totalInvested)}</strong></div>
+            <div class="flex justify-between"><span>Total Returns Collected</span><strong class="text-emerald-600">-${fmtSmartINR(m.totalReturns)}</strong></div>
+            <div class="flex justify-between pt-1.5 border-t border-slate-200 text-sm"><span>Remaining to Break Even</span><strong class="text-amber-600">${fmtSmartINR(m.toRecover)}</strong></div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
+            <div class="flex justify-between"><span>Tracked Item Profit</span><strong class="text-emerald-700">${isStaff ? 'Hidden' : fmtINR(m.trackedProfit, 2)}</strong></div>
+            <div class="flex justify-between"><span>Est. Value of Remaining Stock</span><strong>${fmtSmartINR(m.estStockValue)}</strong></div>
+            <div class="flex justify-between pt-1 border-t border-emerald-200"><span>Projected Net Surplus (Full Sellout)</span><strong class="text-emerald-800">${isStaff ? 'Hidden' : fmtSmartINR(projectedSurplus)}</strong></div>
+          </div>
+        `;
+        kpiActionTab = 'activity';
+        actionBtn.textContent = 'Open Returns Ledger';
+        actionBtn.classList.remove('hidden');
+      } else if (kind === 'stock') {
+        titleEl.textContent = 'Stock On Hand by Item';
+        subEl.textContent = `${m.stockLeft} pcs remaining • Est. ${fmtSmartINR(m.estStockValue)}`;
+        const items = getAllAvailableItems();
+        bodyEl.innerHTML = `
+          <div class="space-y-2">
+            ${items.map(it => {
+              const estVal = (Number(it.remainingQty) || 0) * (Number(it.sellPrice) || 0);
+              return `
+                <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-slate-900">${it.name}</p>
+                    <p class="text-slate-500">${it.batchName} • Sell ${fmtSmartINR(it.sellPrice)}/pc${isStaff ? '' : ` • Landed ${fmtINR(it.landedCost, 2)}`}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="font-bold text-slate-900">${it.remainingQty} / ${it.qty} left</p>
+                    <p class="text-emerald-700 font-semibold">${fmtSmartINR(estVal)}</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        kpiActionTab = 'inventory';
+        actionBtn.textContent = 'Manage Stock Batches';
+        actionBtn.classList.remove('hidden');
+      }
+
+      document.getElementById('kpiDetailModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
     function openModal(type) {
@@ -1329,6 +1885,9 @@
       } else if (type === 'batch') {
         initBatchModal();
         document.getElementById('batchModal').classList.remove('hidden');
+      } else if (type === 'dayclose') {
+        initDayCloseModal();
+        document.getElementById('dayCloseModal').classList.remove('hidden');
       } else if (type === 'report') {
         initReportModal();
         document.getElementById('reportModal').classList.remove('hidden');
@@ -1345,108 +1904,308 @@
       return list;
     }
 
-    // SALE MODAL LOGIC
+    // QUICK-TAP POS SALE SHEET LOGIC (Concept A)
+    let posCart = {};
+    let posPayMode = 'Cash';
+    let posHolder = 'owner';
+    let posEditingPrice = {};
+
     function initSaleModal() {
-      document.getElementById('saleDate').value = DEFAULT_TODAY;
-      document.getElementById('saleNote').value = '';
-      const container = document.getElementById('saleLinesContainer');
-      container.innerHTML = '';
-      addSaleLine();
-      recalcSaleTotal();
+      posCart = {};
+      posEditingPrice = {};
+      posPayMode = 'Cash';
+      posHolder = 'owner';
+
+      const dateInp = document.getElementById('saleDate');
+      dateInp.value = DEFAULT_TODAY;
+      document.getElementById('saleDateLabel').textContent = 'Today';
+      document.getElementById('saleDateRow').classList.add('hidden');
+
+      const searchInp = document.getElementById('posSearchInput');
+      if (searchInp) searchInp.value = '';
+      const noteInp = document.getElementById('saleNote');
+      noteInp.value = '';
+      noteInp.classList.add('hidden');
+      document.getElementById('btnToggleSaleNote').classList.remove('hidden');
+
+      updatePosPills();
+      renderPosGrid();
+      updatePosCheckoutBar();
     }
 
-    function addSaleLine() {
-      const items = getAllAvailableItems().filter(i => i.remainingQty > 0);
-      const container = document.getElementById('saleLinesContainer');
-      const row = document.createElement('div');
-      row.className = 'sale-line grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl';
-      const options = items.map(it =>
-        `<option value="${it.batchId}::${it.id}" data-price="${it.sellPrice}" data-landed="${it.landedCost}" data-max="${it.remainingQty}">${it.batchName} / ${it.name} (${it.remainingQty} left)</option>`
-      ).join('');
-      const first = items[0] || { sellPrice: 0 };
-      row.innerHTML = `
-        <select class="sale-item col-span-6 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white">${options}</select>
-        <input type="number" min="1" value="1" class="sale-qty col-span-2 rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-center" />
-        <input type="number" min="0" step="0.01" value="${first.sellPrice}" class="sale-price col-span-3 rounded-lg border border-slate-200 px-2 py-1.5 text-xs text-right" />
-        <button type="button" class="remove-sale-line col-span-1 text-slate-400 hover:text-rose-600 text-center font-bold">×</button>
-      `;
-      container.appendChild(row);
-
-      const sel = row.querySelector('.sale-item');
-      const qtyInput = row.querySelector('.sale-qty');
-      const priceInput = row.querySelector('.sale-price');
-      sel.addEventListener('change', () => {
-        const opt = sel.selectedOptions[0];
-        if (opt) {
-          priceInput.value = opt.dataset.price || 0;
-          recalcSaleTotal();
-        }
+    function updatePosPills() {
+      document.querySelectorAll('.pos-pay-pill').forEach(btn => {
+        const active = btn.dataset.posPay === posPayMode;
+        btn.className = active
+          ? 'pos-pay-pill flex-1 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white transition'
+          : 'pos-pay-pill flex-1 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition';
       });
-      qtyInput.addEventListener('input', recalcSaleTotal);
-      priceInput.addEventListener('input', recalcSaleTotal);
-      row.querySelector('.remove-sale-line').addEventListener('click', () => {
-        if (container.children.length > 1) {
-          row.remove();
-          recalcSaleTotal();
-        }
+      document.querySelectorAll('.pos-holder-pill').forEach(btn => {
+        const active = btn.dataset.posHolder === posHolder;
+        btn.className = active
+          ? 'pos-holder-pill px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white shrink-0 transition'
+          : 'pos-holder-pill px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 transition';
       });
-      recalcSaleTotal();
     }
 
-    function recalcSaleTotal() {
+    function renderPosGrid() {
+      const q = (document.getElementById('posSearchInput')?.value || '').trim().toLowerCase();
+      const allActive = getAllAvailableItems().filter(i => i.remainingQty > 0);
+      const items = q
+        ? allActive.filter(i => i.name.toLowerCase().includes(q) || i.batchName.toLowerCase().includes(q))
+        : allActive;
+      const grid = document.getElementById('posItemGrid');
+      if (items.length === 0) {
+        grid.className = 'grid grid-cols-1';
+        grid.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center space-y-2.5">
+            <p class="text-sm font-bold text-slate-800">All stock batches sold out</p>
+            <p class="text-xs text-slate-500">Add a new stock batch to start logging sales.</p>
+            <button type="button" id="btnPosAddStockEmpty" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold">+ Add Stock Batch</button>
+          </div>
+        `;
+        document.getElementById('btnPosAddStockEmpty').addEventListener('click', () => openModal('batch'));
+        return;
+      }
+
+      grid.className = 'grid grid-cols-2 gap-2.5';
+      grid.innerHTML = items.map(it => {
+        const key = `${it.batchId}::${it.id}`;
+        const entry = posCart[key];
+        const qty = entry ? entry.qty : 0;
+        const price = entry ? entry.price : it.sellPrice;
+        const selected = qty > 0;
+        const isEditing = Boolean(posEditingPrice[key]);
+        const atMax = qty >= it.remainingQty;
+
+        return `
+          <div data-pos-card="${key}" class="rounded-2xl p-3 border-2 transition cursor-pointer select-none flex flex-col justify-between min-h-[108px] ${selected ? 'border-emerald-600 bg-emerald-50/60' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-400 truncate">${it.batchName}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${atMax ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${atMax && selected ? 'Max ' : ''}${it.remainingQty} left</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 mt-1 leading-snug">${it.name}</p>
+            </div>
+
+            <div class="mt-2.5">
+              ${!selected ? `
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-bold text-emerald-700">${fmtSmartINR(it.sellPrice)}</span>
+                  <span class="text-[11px] font-semibold text-slate-400">+ Tap</span>
+                </div>
+              ` : `
+                <div class="space-y-1.5" data-stop-card="1">
+                  <div class="flex items-center justify-between gap-1">
+                    <button type="button" data-pos-dec="${key}" aria-label="Decrease ${it.name} quantity" class="w-9 h-9 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 flex items-center justify-center active:scale-95">-</button>
+                    <span class="text-sm font-bold text-slate-900">${qty}</span>
+                    <button type="button" data-pos-inc="${key}" aria-label="Increase ${it.name} quantity" ${atMax ? 'disabled' : ''} class="w-9 h-9 rounded-xl ${atMax ? 'bg-slate-100 text-slate-300' : 'bg-emerald-600 text-white active:scale-95'} font-bold flex items-center justify-center">+</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-1 pt-0.5">
+                    <button type="button" data-pos-price-dec="${key}" aria-label="Decrease ${it.name} price by 10 rupees" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-95">-10</button>
+                    <span class="text-[11px] font-bold text-slate-800">@ ${fmtSmartINR(price)}</span>
+                    <button type="button" data-pos-price-inc="${key}" aria-label="Increase ${it.name} price by 10 rupees" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 active:scale-95">+10</button>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updatePosCheckoutBar() {
       let total = 0;
       let profit = 0;
-      document.querySelectorAll('#saleLinesContainer .sale-line').forEach(row => {
-        const sel = row.querySelector('.sale-item');
-        const opt = sel.selectedOptions[0];
-        const landed = opt ? Number(opt.dataset.landed) || 0 : 0;
-        const qty = Number(row.querySelector('.sale-qty').value) || 0;
-        const price = Number(row.querySelector('.sale-price').value) || 0;
-        total += qty * price;
-        profit += qty * (price - landed);
+      let count = 0;
+      let minUnitMargin = Infinity;
+
+      Object.entries(posCart).forEach(([key, entry]) => {
+        if (!entry || entry.qty <= 0) return;
+        count += entry.qty;
+        total += entry.qty * entry.price;
+        const unitMargin = entry.price - entry.landedCost;
+        if (unitMargin < minUnitMargin) minUnitMargin = unitMargin;
+        profit += entry.qty * unitMargin;
       });
-      document.getElementById('saleBillTotal').textContent = fmtSmartINR(total);
-      document.getElementById('saleBillProfit').textContent = `+${fmtINR(profit, 2)}`;
+
+      const saveBtn = document.getElementById('btnPosSave');
+      const warnEl = document.getElementById('posLossWarning');
+
+      if (count === 0) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Tap an item above to start';
+        warnEl.classList.add('hidden');
+      } else {
+        saveBtn.disabled = false;
+        const sign = profit >= 0 ? '+' : '';
+        saveBtn.textContent = `Save Sale • ${fmtSmartINR(total)} (${sign}${fmtSmartINR(profit)} profit)`;
+        if (minUnitMargin < 0) {
+          warnEl.textContent = `Heads up: Selling below landed cost (${fmtINR(minUnitMargin, 2)}/pc)`;
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+      }
     }
 
-    document.getElementById('btnAddSaleLine').addEventListener('click', addSaleLine);
+    document.getElementById('posItemGrid').addEventListener('click', e => {
+      const decBtn = e.target.closest('[data-pos-dec]');
+      if (decBtn) {
+        const key = decBtn.dataset.posDec;
+        if (posCart[key]) {
+          posCart[key].qty -= 1;
+          if (posCart[key].qty <= 0) delete posCart[key];
+          renderPosGrid();
+          updatePosCheckoutBar();
+        }
+        return;
+      }
+
+      const incBtn = e.target.closest('[data-pos-inc]');
+      if (incBtn) {
+        const key = incBtn.dataset.posInc;
+        if (posCart[key] && posCart[key].qty < posCart[key].max) {
+          posCart[key].qty += 1;
+          renderPosGrid();
+          updatePosCheckoutBar();
+        }
+        return;
+      }
+
+      const pDecBtn = e.target.closest('[data-pos-price-dec]');
+      if (pDecBtn) {
+        const key = pDecBtn.dataset.posPriceDec;
+        if (posCart[key]) {
+          posCart[key].price = Math.max(0, (Number(posCart[key].price) || 0) - 10);
+          renderPosGrid();
+          updatePosCheckoutBar();
+        }
+        return;
+      }
+
+      const pIncBtn = e.target.closest('[data-pos-price-inc]');
+      if (pIncBtn) {
+        const key = pIncBtn.dataset.posPriceInc;
+        if (posCart[key]) {
+          posCart[key].price = (Number(posCart[key].price) || 0) + 10;
+          renderPosGrid();
+          updatePosCheckoutBar();
+        }
+        return;
+      }
+
+      const card = e.target.closest('[data-pos-card]');
+      if (card) {
+        const key = card.dataset.posCard;
+        const [batchId, itemId] = key.split('::');
+        const batch = state.batches.find(b => b.id === batchId);
+        const item = batch && batch.items.find(i => i.id === itemId);
+        if (!item || item.remainingQty <= 0) return;
+
+        if (!posCart[key]) {
+          posCart[key] = {
+            batchId: batch.id,
+            batchName: batch.name,
+            itemId: item.id,
+            itemName: item.name,
+            qty: 1,
+            price: item.sellPrice,
+            landedCost: item.landedCost,
+            max: item.remainingQty
+          };
+        } else if (posCart[key].qty < item.remainingQty) {
+          posCart[key].qty += 1;
+        }
+        renderPosGrid();
+        updatePosCheckoutBar();
+      }
+    });
+
+    document.getElementById('posSearchInput').addEventListener('input', () => {
+      renderPosGrid();
+    });
+
+    document.getElementById('btnSavePartnerName').addEventListener('click', () => {
+      state.partnerName = document.getElementById('partnerNameInput').value.trim() || 'Saleem';
+      saveState();
+      renderAll();
+      showToast('Partner name updated');
+    });
+
+    document.getElementById('roleModeSelect').addEventListener('change', e => {
+      state.roleMode = e.target.value;
+      saveState();
+      renderAll();
+      showToast(state.roleMode === 'staff' ? 'Staff Mode active (margins hidden)' : 'Owner Mode active');
+    });
+
+    document.getElementById('btnToggleSaleDate').addEventListener('click', () => {
+      document.getElementById('saleDateRow').classList.toggle('hidden');
+    });
+    document.getElementById('saleDate').addEventListener('change', e => {
+      const v = e.target.value;
+      document.getElementById('saleDateLabel').textContent = (!v || v === DEFAULT_TODAY) ? 'Today' : v;
+    });
+
+    document.getElementById('btnToggleSaleNote').addEventListener('click', () => {
+      const noteInp = document.getElementById('saleNote');
+      noteInp.classList.remove('hidden');
+      document.getElementById('btnToggleSaleNote').classList.add('hidden');
+      noteInp.focus();
+    });
+
+    document.querySelectorAll('.pos-pay-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        posPayMode = btn.dataset.posPay;
+        updatePosPills();
+      });
+    });
+
+    document.querySelectorAll('.pos-holder-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        posHolder = btn.dataset.posHolder;
+        updatePosPills();
+      });
+    });
 
     document.getElementById('saleForm').addEventListener('submit', e => {
       e.preventDefault();
+      const lines = Object.values(posCart).filter(x => x && x.qty > 0);
+      if (lines.length === 0) return;
+
       const date = document.getElementById('saleDate').value || DEFAULT_TODAY;
-      const mode = document.getElementById('salePaymentMode').value;
-      const receivedBy = document.getElementById('saleReceivedBy').value;
+      const mode = posPayMode;
+      const receivedBy = posHolder;
       const note = document.getElementById('saleNote').value.trim();
+      const createdIds = [];
+      let totalBill = 0;
 
-      const lines = Array.from(document.querySelectorAll('#saleLinesContainer .sale-line'));
-      for (const row of lines) {
-        const val = row.querySelector('.sale-item').value;
-        if (!val) continue;
-        const [batchId, itemId] = val.split('::');
-        const qty = Number(row.querySelector('.sale-qty').value) || 0;
-        const price = Number(row.querySelector('.sale-price').value) || 0;
-        if (qty <= 0) continue;
-
-        const batch = state.batches.find(b => b.id === batchId);
-        const item = batch && batch.items.find(i => i.id === itemId);
+      for (const line of lines) {
+        const batch = state.batches.find(b => b.id === line.batchId);
+        const item = batch && batch.items.find(i => i.id === line.itemId);
         if (!item) continue;
 
-        const deductQty = Math.min(qty, item.remainingQty);
+        const deductQty = Math.min(line.qty, item.remainingQty);
         if (deductQty <= 0) {
           showToast(`${item.name} is out of stock!`);
           return;
         }
         item.remainingQty -= deductQty;
-        const lineTotal = deductQty * price;
-        const lineProfit = deductQty * (price - item.landedCost);
+        const lineTotal = deductQty * line.price;
+        const lineProfit = deductQty * (line.price - item.landedCost);
+        totalBill += lineTotal;
 
         const titleBase = note || 'Sale';
         const title = receivedBy === 'owner'
           ? `${titleBase} (paid directly to owner)`
           : (receivedBy === 'saleem_handed' ? `${titleBase} (Saleem handed over)` : `${titleBase} (Sold by Saleem)`);
 
+        const entId = 'ent-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        createdIds.push(entId);
+
         state.entries.unshift({
-          id: 'ent-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          id: entId,
           date,
           title,
           note: 'Added from a sale',
@@ -1460,7 +2219,7 @@
           itemId: item.id,
           itemName: item.name,
           pieces: deductQty,
-          unitPrice: price,
+          unitPrice: line.price,
           profit: Number(lineProfit.toFixed(2))
         });
       }
@@ -1468,7 +2227,347 @@
       saveState();
       renderAll();
       closeAllModals();
-      showToast('Sale recorded & stock updated');
+
+      showToast(`Saved ${fmtSmartINR(totalBill)} sale`, () => {
+        createdIds.forEach(id => {
+          const idx = state.entries.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            const ent = state.entries[idx];
+            if (ent.batchId && ent.itemId && ent.pieces > 0) {
+              const b = state.batches.find(x => x.id === ent.batchId);
+              const it = b && b.items.find(i => i.id === ent.itemId);
+              if (it) it.remainingQty = Math.min(it.qty, it.remainingQty + ent.pieces);
+            }
+            state.entries.splice(idx, 1);
+          }
+        });
+        saveState();
+        renderAll();
+        showToast('Sale undone & stock restored');
+      });
+    });
+
+    // DAY CLOSE (STOCK TALLY) LOGIC
+    let dcCounts = {};
+    let dcPayMode = 'Mixed';
+    let dcActualManuallyEdited = false;
+
+    function initDayCloseModal() {
+      dcCounts = {};
+      dcPayMode = 'Mixed';
+      dcActualManuallyEdited = false;
+      document.getElementById('dayCloseDate').value = DEFAULT_TODAY;
+      document.getElementById('dayCloseNote').value = '';
+      document.getElementById('dayCloseActualAmount').value = '';
+      document.getElementById('dayCloseOwnerAmt').value = '';
+      document.getElementById('dayClosePartnerAmt').value = '0';
+      document.getElementById('dcPartnerHanded').checked = false;
+      document.getElementById('dcPartnerHandedRow').classList.add('hidden');
+
+      getAllAvailableItems().filter(i => i.remainingQty > 0).forEach(it => {
+        dcCounts[`${it.batchId}::${it.id}`] = it.remainingQty;
+      });
+      updateDayClosePills();
+      renderDayCloseList();
+      recalcDayCloseSummary();
+      applyPartnerAndRoleUI();
+    }
+
+    function updateDayClosePills() {
+      document.querySelectorAll('.dc-pay-pill').forEach(btn => {
+        const active = btn.dataset.dcPay === dcPayMode;
+        btn.className = active
+          ? 'dc-pay-pill flex-1 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition'
+          : 'dc-pay-pill flex-1 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 transition';
+      });
+    }
+
+    function syncDayCloseSplitFromTotal() {
+      const total = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
+      const partner = Math.min(total, Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0));
+      document.getElementById('dayClosePartnerAmt').value = partner;
+      document.getElementById('dayCloseOwnerAmt').value = Number((total - partner).toFixed(2));
+      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+    }
+
+    function renderDayCloseList() {
+      const items = getAllAvailableItems().filter(i => i.remainingQty > 0);
+      const container = document.getElementById('dayCloseItemsList');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="bg-slate-50 rounded-2xl p-5 text-center text-xs text-slate-500">No active stock remaining to tally.</div>`;
+        return;
+      }
+      container.innerHTML = items.map(it => {
+        const key = `${it.batchId}::${it.id}`;
+        const counted = dcCounts[key] !== undefined ? dcCounts[key] : it.remainingQty;
+        const sold = Math.max(0, it.remainingQty - counted);
+        const estRev = sold * it.sellPrice;
+        return `
+          <div class="rounded-2xl p-3 border ${sold > 0 ? 'border-violet-400 bg-violet-50/40' : 'border-slate-200 bg-white'} flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${it.name}</p>
+              <p class="text-[11px] text-slate-500">${it.batchName} • Now: ${it.remainingQty} left • ${fmtSmartINR(it.sellPrice)}/pc</p>
+              <p class="text-[11px] font-semibold mt-0.5 ${sold > 0 ? 'text-violet-700' : 'text-slate-400'}">
+                ${sold > 0 ? `Sold: ${sold} pcs (Est. ${fmtSmartINR(estRev)})` : 'No change'}
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-dc-dec="${key}" aria-label="Decrease counted ${it.name}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+              <input type="number" min="0" max="${it.remainingQty}" value="${counted}" data-dc-input="${key}" aria-label="Counted remaining ${it.name}" class="w-12 rounded-xl border border-slate-200 bg-white py-1.5 text-center text-xs font-bold" />
+              <button type="button" data-dc-inc="${key}" aria-label="Increase counted ${it.name}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function recalcDayCloseSummary() {
+      const items = getAllAvailableItems().filter(i => i.remainingQty > 0);
+      let totalSold = 0;
+      let expected = 0;
+      let totalLanded = 0;
+
+      items.forEach(it => {
+        const key = `${it.batchId}::${it.id}`;
+        const counted = dcCounts[key] !== undefined ? dcCounts[key] : it.remainingQty;
+        const sold = Math.max(0, it.remainingQty - counted);
+        totalSold += sold;
+        expected += sold * it.sellPrice;
+        totalLanded += sold * it.landedCost;
+      });
+
+      document.getElementById('dcTotalSoldPcs').textContent = `${totalSold} pcs`;
+      document.getElementById('dcExpectedTotal').textContent = fmtSmartINR(expected);
+
+      const actInp = document.getElementById('dayCloseActualAmount');
+      if (!dcActualManuallyEdited) {
+        actInp.value = expected > 0 ? Math.round(expected) : '';
+        syncDayCloseSplitFromTotal();
+      }
+
+      const actual = Number(actInp.value) || 0;
+      const diff = actual - expected;
+      const varEl = document.getElementById('dcVarianceBadge');
+      if (totalSold === 0 && actual === 0) {
+        varEl.textContent = '';
+      } else if (Math.abs(diff) < 0.01) {
+        varEl.textContent = 'Exact match';
+        varEl.className = 'font-semibold text-emerald-600';
+      } else if (diff < 0) {
+        varEl.textContent = `${fmtSmartINR(diff)} disc.`;
+        varEl.className = 'font-semibold text-amber-600';
+      } else {
+        varEl.textContent = `+${fmtSmartINR(diff)} extra`;
+        varEl.className = 'font-semibold text-emerald-600';
+      }
+    }
+
+    document.getElementById('dayCloseItemsList').addEventListener('click', e => {
+      const dec = e.target.closest('[data-dc-dec]');
+      const inc = e.target.closest('[data-dc-inc]');
+      if (!dec && !inc) return;
+      const key = dec ? dec.dataset.dcDec : inc.dataset.dcInc;
+      const [batchId, itemId] = key.split('::');
+      const batch = state.batches.find(b => b.id === batchId);
+      const item = batch && batch.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const cur = dcCounts[key] !== undefined ? dcCounts[key] : item.remainingQty;
+      dcCounts[key] = dec ? Math.max(0, cur - 1) : Math.min(item.remainingQty, cur + 1);
+      renderDayCloseList();
+      recalcDayCloseSummary();
+    });
+
+    document.getElementById('dayCloseItemsList').addEventListener('input', e => {
+      const inp = e.target.closest('[data-dc-input]');
+      if (!inp) return;
+      const key = inp.dataset.dcInput;
+      const [batchId, itemId] = key.split('::');
+      const batch = state.batches.find(b => b.id === batchId);
+      const item = batch && batch.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const val = Math.min(item.remainingQty, Math.max(0, Number(inp.value) || 0));
+      dcCounts[key] = val;
+      recalcDayCloseSummary();
+    });
+
+    document.getElementById('dayCloseActualAmount').addEventListener('input', () => {
+      dcActualManuallyEdited = true;
+      syncDayCloseSplitFromTotal();
+      recalcDayCloseSummary();
+    });
+
+    document.getElementById('dayClosePartnerAmt').addEventListener('input', () => {
+      const total = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
+      const partner = Math.min(total, Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0));
+      document.getElementById('dayCloseOwnerAmt').value = Number((total - partner).toFixed(2));
+      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+    });
+
+    document.getElementById('dayCloseOwnerAmt').addEventListener('input', () => {
+      const total = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
+      const owner = Math.min(total, Math.max(0, Number(document.getElementById('dayCloseOwnerAmt').value) || 0));
+      const partner = Number((total - owner).toFixed(2));
+      document.getElementById('dayClosePartnerAmt').value = partner;
+      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+    });
+
+    document.querySelectorAll('.dc-pay-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        dcPayMode = btn.dataset.dcPay;
+        updateDayClosePills();
+      });
+    });
+
+    document.getElementById('dayCloseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const date = document.getElementById('dayCloseDate').value || DEFAULT_TODAY;
+      const actualTotal = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
+      const ownerAmt = Math.max(0, Number(document.getElementById('dayCloseOwnerAmt').value) || 0);
+      const partnerAmt = Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0);
+      const partnerHanded = document.getElementById('dcPartnerHanded').checked;
+      const noteText = document.getElementById('dayCloseNote').value.trim();
+      const pName = (state.partnerName || 'Saleem').trim() || 'Saleem';
+
+      if (Math.abs((ownerAmt + partnerAmt) - actualTotal) > 0.5) {
+        showToast('Owner + Partner amounts must equal Total Collected');
+        return;
+      }
+
+      const items = getAllAvailableItems().filter(i => i.remainingQty > 0);
+      const soldLines = [];
+      let totalExpected = 0;
+
+      items.forEach(it => {
+        const key = `${it.batchId}::${it.id}`;
+        const counted = dcCounts[key] !== undefined ? dcCounts[key] : it.remainingQty;
+        const sold = Math.max(0, it.remainingQty - counted);
+        if (sold > 0) {
+          const exp = sold * it.sellPrice;
+          totalExpected += exp;
+          soldLines.push({ ...it, sold, exp });
+        }
+      });
+
+      if (soldLines.length === 0 && actualTotal <= 0) {
+        showToast('Adjust counted stock or enter collected amount');
+        return;
+      }
+
+      const createdIds = [];
+      const ownerShare = actualTotal > 0 ? (ownerAmt / actualTotal) : 1;
+      const partnerShare = actualTotal > 0 ? (partnerAmt / actualTotal) : 0;
+
+      if (soldLines.length === 0) {
+        if (ownerAmt > 0) {
+          const id1 = 'ent-' + Date.now() + '-o';
+          createdIds.push(id1);
+          state.entries.unshift({
+            id: id1, date, title: noteText || 'Day Close (Owner)', note: 'End-of-day tally',
+            paymentMode: dcPayMode, amount: ownerAmt, paidToOwner: true, fromSale: true,
+            saleemSoldAmount: 0, batchId: null, batchName: null, itemId: null, itemName: null,
+            pieces: 0, unitPrice: 0, profit: 0
+          });
+        }
+        if (partnerAmt > 0) {
+          const id2 = 'ent-' + Date.now() + '-p';
+          createdIds.push(id2);
+          state.entries.unshift({
+            id: id2, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally',
+            paymentMode: dcPayMode, amount: partnerHanded ? partnerAmt : 0, paidToOwner: false, fromSale: true,
+            saleemSoldAmount: partnerHanded ? 0 : partnerAmt, batchId: null, batchName: null, itemId: null, itemName: null,
+            pieces: 0, unitPrice: 0, profit: 0
+          });
+        }
+      } else {
+        let allocatedTotal = 0;
+        soldLines.forEach((line, idx) => {
+          const batch = state.batches.find(b => b.id === line.batchId);
+          const item = batch && batch.items.find(i => i.id === line.itemId);
+          if (!item) return;
+          item.remainingQty -= line.sold;
+
+          let lineTotal = 0;
+          if (idx === soldLines.length - 1) {
+            lineTotal = Number((actualTotal - allocatedTotal).toFixed(2));
+          } else {
+            const share = totalExpected > 0 ? (line.exp / totalExpected) : (1 / soldLines.length);
+            lineTotal = Number((actualTotal * share).toFixed(2));
+            allocatedTotal += lineTotal;
+          }
+
+          const lineLandedTotal = line.sold * item.landedCost;
+          const lineProfitTotal = lineTotal - lineLandedTotal;
+          const baseTitle = noteText || `Day Close (${item.name})`;
+
+          if (ownerAmt > 0 && partnerAmt > 0) {
+            const oAmt = Number((lineTotal * ownerShare).toFixed(2));
+            const pAmt = Number((lineTotal - oAmt).toFixed(2));
+            const oPcs = Math.round(line.sold * ownerShare);
+            const pPcs = line.sold - oPcs;
+
+            const idO = 'ent-' + Date.now() + '-' + idx + 'o';
+            createdIds.push(idO);
+            state.entries.unshift({
+              id: idO, date, title: `${baseTitle} (Owner)`, note: 'End-of-day stock tally',
+              paymentMode: dcPayMode, amount: oAmt, paidToOwner: true, fromSale: true, saleemSoldAmount: 0,
+              batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
+              pieces: oPcs, unitPrice: oPcs > 0 ? Number((oAmt / oPcs).toFixed(2)) : 0,
+              profit: Number((lineProfitTotal * ownerShare).toFixed(2))
+            });
+
+            const idP = 'ent-' + Date.now() + '-' + idx + 'p';
+            createdIds.push(idP);
+            state.entries.unshift({
+              id: idP, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally',
+              paymentMode: dcPayMode, amount: partnerHanded ? pAmt : 0, paidToOwner: false, fromSale: true,
+              saleemSoldAmount: partnerHanded ? 0 : pAmt,
+              batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
+              pieces: pPcs, unitPrice: pPcs > 0 ? Number((pAmt / pPcs).toFixed(2)) : 0,
+              profit: Number((lineProfitTotal * partnerShare).toFixed(2))
+            });
+          } else {
+            const isOwnerOnly = ownerAmt >= partnerAmt;
+            const entId = 'ent-' + Date.now() + '-' + idx;
+            createdIds.push(entId);
+            state.entries.unshift({
+              id: entId, date, title: isOwnerOnly ? baseTitle : `${baseTitle} (${pName})`, note: 'End-of-day stock tally',
+              paymentMode: dcPayMode,
+              amount: (isOwnerOnly || partnerHanded) ? lineTotal : 0,
+              paidToOwner: isOwnerOnly,
+              fromSale: true,
+              saleemSoldAmount: (!isOwnerOnly && !partnerHanded) ? lineTotal : 0,
+              batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
+              pieces: line.sold,
+              unitPrice: line.sold > 0 ? Number((lineTotal / line.sold).toFixed(2)) : 0,
+              profit: Number(lineProfitTotal.toFixed(2))
+            });
+          }
+        });
+      }
+
+      saveState();
+      renderAll();
+      closeAllModals();
+
+      showToast(`Day closed • ${fmtSmartINR(actualTotal)} recorded`, () => {
+        createdIds.forEach(id => {
+          const idx = state.entries.findIndex(x => x.id === id);
+          if (idx !== -1) {
+            const ent = state.entries[idx];
+            if (ent.batchId && ent.itemId && ent.pieces > 0) {
+              const b = state.batches.find(x => x.id === ent.batchId);
+              const it = b && b.items.find(i => i.id === ent.itemId);
+              if (it) it.remainingQty = Math.min(it.qty, it.remainingQty + ent.pieces);
+            }
+            state.entries.splice(idx, 1);
+          }
+        });
+        saveState();
+        renderAll();
+        showToast('Day Close undone & stock restored');
+      });
     });
 
     // RETURN MODAL LOGIC
@@ -1840,51 +2939,31 @@
       }
     });
 
+    document.getElementById('autoSyncToggle').addEventListener('change', e => {
+      state.autoSync = e.target.checked;
+      saveState({ skipCloudPush: !state.autoSync });
+      showToast(state.autoSync ? 'Auto-sync enabled' : 'Auto-sync paused');
+    });
+
     document.getElementById('btnSaveCloudUrl').addEventListener('click', () => {
       state.cloudUrl = document.getElementById('cloudUrlInput').value.trim();
-      saveState();
+      saveState({ skipCloudPush: true });
       showToast('Cloud URL saved');
-    });
-
-    document.getElementById('btnPushCloud').addEventListener('click', async () => {
-      const url = document.getElementById('cloudUrlInput').value.trim();
-      if (!url || !url.startsWith('https://')) {
-        showToast('Enter a valid https:// endpoint URL');
-        return;
-      }
-      state.cloudUrl = url;
-      saveState();
-      try {
-        const res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        showToast('Uploaded to shared cloud');
-      } catch (err) {
-        showToast('Cloud upload failed: check endpoint CORS');
+      if (state.autoSync !== false && state.cloudUrl.startsWith('https://')) {
+        pullFromCloud(true);
       }
     });
 
-    document.getElementById('btnPullCloud').addEventListener('click', async () => {
-      const url = document.getElementById('cloudUrlInput').value.trim();
-      if (!url || !url.startsWith('https://')) {
-        showToast('Enter a valid https:// endpoint URL');
-        return;
-      }
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const parsed = await res.json();
-        if (!parsed || !parsed.batches || !parsed.entries) throw new Error('Invalid data');
-        state = parsed;
-        saveState();
-        renderAll();
-        showToast('Pulled latest cloud data');
-      } catch (err) {
-        showToast('Cloud pull failed: check endpoint CORS');
-      }
+    document.getElementById('btnPushCloud').addEventListener('click', () => {
+      state.cloudUrl = document.getElementById('cloudUrlInput').value.trim();
+      saveState({ skipCloudPush: true });
+      pushToCloud(false);
+    });
+
+    document.getElementById('btnPullCloud').addEventListener('click', () => {
+      state.cloudUrl = document.getElementById('cloudUrlInput').value.trim();
+      saveState({ skipCloudPush: true });
+      pullFromCloud(false);
     });
 
     document.getElementById('btnExportCsv').addEventListener('click', () => {
@@ -1957,6 +3036,15 @@
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
     document.getElementById('btnJumpSaleem').addEventListener('click', () => switchTab('saleem'));
+    document.querySelectorAll('[data-kpi-detail]').forEach(btn => {
+      btn.addEventListener('click', () => openKpiDetail(btn.dataset.kpiDetail));
+    });
+    document.getElementById('kpiDetailActionBtn').addEventListener('click', () => {
+      const target = kpiActionTab;
+      closeAllModals();
+      if (target) switchTab(target);
+    });
+    document.getElementById('btnFloatingNewSale').addEventListener('click', () => openModal('sale'));
     document.getElementById('btnQuickAddHeader').addEventListener('click', () => openModal('quick'));
     document.getElementById('btnOpenReport').addEventListener('click', () => openModal('report'));
     document.querySelectorAll('[data-open-modal]').forEach(btn => {
@@ -1981,7 +3069,88 @@
       });
     });
 
+    function openEditEntryModal(id) {
+      const ent = state.entries.find(x => x.id === id);
+      if (!ent) return;
+      closeAllModals();
+      document.getElementById('editEntryId').value = ent.id;
+      document.getElementById('editEntryTitle').value = ent.title || '';
+      document.getElementById('editEntryDate').value = ent.date || DEFAULT_TODAY;
+      document.getElementById('editEntryAmount').value = ent.amount > 0 ? ent.amount : (ent.saleemSoldAmount || 0);
+      document.getElementById('editEntryMode').value = ent.paymentMode || 'Cash';
+      document.getElementById('editEntryHolder').value = ent.paidToOwner
+        ? 'owner'
+        : (ent.saleemSoldAmount > 0 && ent.amount === 0 ? 'saleem_pending' : 'saleem_handed');
+      document.getElementById('editEntryNote').value = ent.note || '';
+
+      const pcsRow = document.getElementById('editEntryPiecesRow');
+      if (ent.batchId && ent.itemId) {
+        pcsRow.classList.remove('hidden');
+        document.getElementById('editEntryItemLabel').textContent = `Pieces (${ent.batchName} / ${ent.itemName})`;
+        document.getElementById('editEntryPieces').value = ent.pieces || 0;
+      } else {
+        pcsRow.classList.add('hidden');
+      }
+      document.getElementById('editEntryModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('editEntryForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('editEntryId').value;
+      const ent = state.entries.find(x => x.id === id);
+      if (!ent) return;
+
+      const title = document.getElementById('editEntryTitle').value.trim();
+      const date = document.getElementById('editEntryDate').value || DEFAULT_TODAY;
+      const amt = Math.max(0, Number(document.getElementById('editEntryAmount').value) || 0);
+      const mode = document.getElementById('editEntryMode').value;
+      const holder = document.getElementById('editEntryHolder').value;
+      const note = document.getElementById('editEntryNote').value.trim();
+
+      if (ent.batchId && ent.itemId) {
+        const newPcs = Math.max(0, Number(document.getElementById('editEntryPieces').value) || 0);
+        const oldPcs = Number(ent.pieces) || 0;
+        const delta = newPcs - oldPcs;
+        const batch = state.batches.find(b => b.id === ent.batchId);
+        const item = batch && batch.items.find(i => i.id === ent.itemId);
+        if (item) {
+          if (delta > item.remainingQty) {
+            showToast(`Only ${item.remainingQty} extra pcs available in stock`);
+            return;
+          }
+          item.remainingQty = Math.min(item.qty, Math.max(0, item.remainingQty - delta));
+          ent.pieces = newPcs;
+          ent.unitPrice = newPcs > 0 ? Number((amt / newPcs).toFixed(2)) : 0;
+          ent.profit = Number((amt - newPcs * item.landedCost).toFixed(2));
+        }
+      }
+
+      ent.title = title || ent.title;
+      ent.date = date;
+      ent.paymentMode = mode;
+      ent.note = note;
+      ent.paidToOwner = holder === 'owner';
+      if (holder === 'saleem_pending') {
+        ent.amount = 0;
+        ent.saleemSoldAmount = amt;
+      } else {
+        ent.amount = amt;
+        ent.saleemSoldAmount = 0;
+      }
+
+      saveState();
+      renderAll();
+      closeAllModals();
+      showToast('Ledger entry updated');
+    });
+
     document.getElementById('activityList').addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-edit-entry]');
+      if (editBtn) {
+        openEditEntryModal(editBtn.dataset.editEntry);
+        return;
+      }
       const delBtn = e.target.closest('[data-delete-entry]');
       if (!delBtn) return;
       const id = delBtn.dataset.deleteEntry;
@@ -2002,8 +3171,179 @@
       });
     });
 
-    // Initial Render
+    // PIN Security Logic
+    let enteredPin = '';
+    let failedPinAttempts = 0;
+    let pinCooldownUntil = 0;
+    let lastHiddenAt = 0;
+
+    async function hashPin(pin, salt) {
+      const text = salt + ':' + pin;
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv-' + (h >>> 0).toString(16);
+    }
+
+    function renderPinDots() {
+      const len = (state.security && state.security.pinLength) || 4;
+      const dotsEl = document.getElementById('pinDots');
+      if (!dotsEl) return;
+      const count = Math.max(len, enteredPin.length);
+      dotsEl.innerHTML = Array.from({ length: count }).map((_, i) =>
+        `<span class="w-3 h-3 rounded-full ${i < enteredPin.length ? 'bg-emerald-600 scale-110' : 'bg-slate-200'} transition"></span>`
+      ).join('');
+    }
+
+    function lockApp() {
+      if (!state.security || !state.security.pinHash) return;
+      enteredPin = '';
+      renderPinDots();
+      document.getElementById('pinPromptMsg').textContent = 'Enter your security PIN to continue';
+      document.getElementById('pinLockOverlay').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function verifyEnteredPin(autoCheck = false) {
+      if (!state.security || !state.security.pinHash) return;
+      const now = Date.now();
+      if (now < pinCooldownUntil) {
+        const secs = Math.ceil((pinCooldownUntil - now) / 1000);
+        document.getElementById('pinPromptMsg').textContent = `Too many attempts. Wait ${secs}s`;
+        return;
+      }
+      const hashed = await hashPin(enteredPin, state.security.salt || 'libaas');
+      if (hashed === state.security.pinHash) {
+        failedPinAttempts = 0;
+        enteredPin = '';
+        document.getElementById('pinLockOverlay').classList.add('hidden');
+        return;
+      }
+      if (!autoCheck || enteredPin.length >= (state.security.pinLength || 4)) {
+        failedPinAttempts++;
+        enteredPin = '';
+        renderPinDots();
+        if (failedPinAttempts >= 5) {
+          pinCooldownUntil = Date.now() + 30000;
+          document.getElementById('pinPromptMsg').textContent = 'Locked for 30s after 5 wrong tries';
+        } else {
+          document.getElementById('pinPromptMsg').textContent = `Incorrect PIN (${5 - failedPinAttempts} tries left)`;
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-pin-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (enteredPin.length >= 6) return;
+        enteredPin += btn.dataset.pinKey;
+        renderPinDots();
+        if (state.security && enteredPin.length === (state.security.pinLength || 4)) {
+          verifyEnteredPin(true);
+        }
+      });
+    });
+
+    document.getElementById('pinKeyClear').addEventListener('click', () => {
+      enteredPin = '';
+      renderPinDots();
+    });
+
+    document.getElementById('pinKeyBack').addEventListener('click', () => {
+      enteredPin = enteredPin.slice(0, -1);
+      renderPinDots();
+    });
+
+    document.getElementById('btnPinUnlock').addEventListener('click', () => verifyEnteredPin(false));
+
+    document.addEventListener('keydown', e => {
+      const overlay = document.getElementById('pinLockOverlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key) && enteredPin.length < 6) {
+        enteredPin += e.key;
+        renderPinDots();
+        if (state.security && enteredPin.length === (state.security.pinLength || 4)) {
+          verifyEnteredPin(true);
+        }
+      } else if (e.key === 'Backspace') {
+        enteredPin = enteredPin.slice(0, -1);
+        renderPinDots();
+      } else if (e.key === 'Enter') {
+        verifyEnteredPin(false);
+      }
+    });
+
+    document.getElementById('btnLockApp').addEventListener('click', () => {
+      if (state.security && state.security.pinHash) {
+        lockApp();
+      } else {
+        switchTab('sync');
+        const inp = document.getElementById('newPinInput');
+        if (inp) inp.focus();
+        showToast('Set a 4–6 digit PIN below');
+      }
+    });
+
+    document.getElementById('btnLockNow').addEventListener('click', lockApp);
+
+    document.getElementById('btnSavePin').addEventListener('click', async () => {
+      const pin = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{4,6}$/.test(pin)) {
+        showToast('PIN must be 4 to 6 digits');
+        return;
+      }
+      const salt = Math.random().toString(36).slice(2, 10);
+      const pinHash = await hashPin(pin, salt);
+      const autoLock = document.getElementById('autoLockToggle').checked;
+      state.security = { pinHash, salt, pinLength: pin.length, autoLock };
+      document.getElementById('newPinInput').value = '';
+      saveState();
+      renderSecurityUI();
+      showToast('Security PIN saved & synced');
+    });
+
+    document.getElementById('autoLockToggle').addEventListener('change', e => {
+      if (!state.security) state.security = {};
+      state.security.autoLock = e.target.checked;
+      saveState();
+      showToast(e.target.checked ? 'Auto-lock enabled' : 'Auto-lock disabled');
+    });
+
+    document.getElementById('btnRemovePin').addEventListener('click', () => {
+      askConfirm('Remove PIN Lock?', 'Anyone with the dashboard link on this device will be able to view and edit.', () => {
+        delete state.security;
+        saveState();
+        renderSecurityUI();
+        showToast('PIN lock removed');
+      });
+    });
+
+    // Initial Render & Lock Check + Auto-Pull on load / tab focus
     renderAll();
+    if (state.security && state.security.pinHash && state.security.autoLock !== false) {
+      lockApp();
+    }
+    if (state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
+      pullFromCloud(true);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        lastHiddenAt = Date.now();
+      } else if (document.visibilityState === 'visible') {
+        if (state.security && state.security.pinHash && state.security.autoLock !== false && lastHiddenAt && (Date.now() - lastHiddenAt > 300000)) {
+          lockApp();
+        }
+        if (state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
+          pullFromCloud(true);
+        }
+      }
+    });
   </script>
 </body>
 </html>
