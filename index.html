@@ -10,6 +10,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -46,10 +47,7 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btnLockApp" type="button" title="Lock App / PIN Security" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold transition">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-          <span id="lockBtnLabel" class="hidden sm:inline">PIN</span>
-        </button>
+
         <button id="btnOpenReport" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold transition">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Daily Report</span>
@@ -338,6 +336,7 @@
           <div class="min-w-0">
             <h3 class="text-sm font-bold text-slate-900">Account &amp; Authority</h3>
             <p id="authAccountEmail" class="text-xs text-slate-500 truncate">Not signed in</p>
+            <p id="authAccountUid" class="hidden text-[10px] font-mono text-slate-400 truncate"></p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span id="authRoleBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Owner</span>
@@ -356,38 +355,7 @@
 
       <div id="menuSyncSection"></div>
 
-      <!-- Multi-Device Sync Card -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <h3 class="text-sm font-bold text-slate-800">Multi-Device Sync Snapshot</h3>
-              <p class="text-xs text-slate-500">Transfer live state across mobile &amp; desktop</p>
-            </div>
-          </div>
-          <span id="lastSavedLabel" class="text-[11px] text-slate-400">Saved locally</span>
-        </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="btnCopySyncCode" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold inline-flex items-center gap-1.5">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Sync Code
-          </button>
-          <button type="button" id="btnPasteSyncCode" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
-            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i> Apply Sync Code
-          </button>
-        </div>
-
-        <div id="syncPasteBox" class="hidden space-y-2 pt-2 border-t border-slate-100">
-          <textarea id="syncCodeInput" rows="3" placeholder="Paste LIBAAS sync code or JSON here..." class="w-full rounded-xl border border-slate-200 p-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-          <div class="flex justify-end gap-2">
-            <button type="button" id="btnCancelSyncPaste" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600">Cancel</button>
-            <button type="button" id="btnConfirmSyncPaste" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Restore &amp; Sync</button>
-          </div>
-        </div>
-      </div>
 
       <!-- Cloud Endpoint Sync (Optional HTTPS) -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
@@ -438,54 +406,30 @@
         </div>
       </div>
 
-      <!-- App Security (PIN Lock) -->
-      <div id="securityCard" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <h3 class="text-sm font-bold text-slate-800">App Security (PIN Lock)</h3>
-              <p class="text-xs text-slate-500">4–6 digit PIN synced across your devices</p>
-            </div>
-          </div>
-          <span id="pinStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">Not Set</span>
-        </div>
-
-        <div class="flex gap-2">
-          <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter 4–6 digit PIN" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="button" id="btnSavePin" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0">Save PIN</button>
-        </div>
-
-        <label class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 cursor-pointer">
-          <div>
-            <p class="text-xs font-semibold text-slate-800">Auto-Lock on Reopen</p>
-            <p class="text-[11px] text-slate-500">Require PIN when opening or returning after 5 min</p>
-          </div>
-          <input id="autoLockToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
-        </label>
-
-        <div id="pinActionsRow" class="hidden flex items-center justify-between pt-1">
-          <button type="button" id="btnLockNow" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">Lock Now</button>
-          <button type="button" id="btnRemovePin" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Remove PIN</button>
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 space-y-2.5">
-          <div>
-            <label for="partnerNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Active Sales Partner Name</label>
-            <div class="flex gap-2">
-              <input id="partnerNameInput" type="text" placeholder="e.g. Saleem, Field Partner" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="button" id="btnSavePartnerName" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save</button>
-            </div>
+      <!-- Partner & Role Settings -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <i data-lucide="users" class="w-4 h-4"></i>
           </div>
           <div>
-            <label for="roleModeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Access Role Mode</label>
-            <select id="roleModeSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
-              <option value="owner">Super Admin / Owner (Full Access &amp; Margins)</option>
-              <option value="staff">Staff Mode (POS &amp; Returns Only — Hides Cost/Profit)</option>
-            </select>
+            <h3 class="text-sm font-bold text-slate-800">Partner &amp; Role Settings</h3>
+            <p class="text-xs text-slate-500">Customize sales partner name &amp; display mode</p>
           </div>
+        </div>
+        <div>
+          <label for="partnerNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Active Sales Partner Name</label>
+          <div class="flex gap-2">
+            <input id="partnerNameInput" type="text" placeholder="e.g. Saleem, Field Partner" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="button" id="btnSavePartnerName" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save</button>
+          </div>
+        </div>
+        <div>
+          <label for="roleModeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Access Role Mode</label>
+          <select id="roleModeSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+            <option value="owner">Super Admin / Owner (Full Access &amp; Margins)</option>
+            <option value="staff">Staff Mode (POS &amp; Returns Only — Hides Cost/Profit)</option>
+          </select>
         </div>
       </div>
 
@@ -1115,39 +1059,6 @@
     </div>
   </div>
 
-  <!-- PIN LOCK OVERLAY -->
-  <div id="pinLockOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-center space-y-5">
-      <div class="space-y-1">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-sm">
-          <i data-lucide="lock" class="w-6 h-6"></i>
-        </div>
-        <h2 class="text-base font-bold text-slate-900 pt-1">LIBAAS Locked</h2>
-        <p id="pinPromptMsg" class="text-xs text-slate-500">Enter your security PIN to continue</p>
-      </div>
-
-      <div id="pinDots" class="flex items-center justify-center gap-2.5 h-6"></div>
-
-      <div class="grid grid-cols-3 gap-2.5" id="pinKeypad">
-        <button type="button" data-pin-key="1" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">1</button>
-        <button type="button" data-pin-key="2" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">2</button>
-        <button type="button" data-pin-key="3" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">3</button>
-        <button type="button" data-pin-key="4" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">4</button>
-        <button type="button" data-pin-key="5" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">5</button>
-        <button type="button" data-pin-key="6" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">6</button>
-        <button type="button" data-pin-key="7" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">7</button>
-        <button type="button" data-pin-key="8" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">8</button>
-        <button type="button" data-pin-key="9" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">9</button>
-        <button type="button" id="pinKeyClear" class="py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-500">Clear</button>
-        <button type="button" data-pin-key="0" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">0</button>
-        <button type="button" id="pinKeyBack" class="py-3 rounded-2xl bg-slate-50 hover:bg-slate-100 text-sm font-bold text-slate-600">⌫</button>
-      </div>
-
-      <button type="button" id="btnPinUnlock" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Unlock</button>
-    </div>
-  </div>
-
-
   <!-- FIREBASE SIGN-IN OVERLAY -->
   <div id="authOverlay" class="fixed inset-0 z-[60] hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
@@ -1206,6 +1117,7 @@
       measurementId: "G-YP0G4Y4DQ0"
     };
     let firebaseAuth = null;
+    let firebaseDb = null;
     let currentAuthUser = null;
     let isOfflinePreview = false;
     try {
@@ -1214,6 +1126,9 @@
       }
       if (window.firebase && firebase.auth) {
         firebaseAuth = firebase.auth();
+      }
+      if (window.firebase && firebase.database) {
+        firebaseDb = firebase.database();
       }
     } catch (e) {}
     const DEFAULT_TODAY = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -1483,8 +1398,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-      const badge = document.getElementById('lastSavedLabel');
-      if (badge) badge.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
 
       if (!options.skipCloudPush && state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
         setSyncStatus('Syncing...', 'amber');
@@ -1508,9 +1422,13 @@
       }
     }
 
+    function isDefaultFirebaseRtdb(rawUrl) {
+      return Boolean(firebaseDb && rawUrl.includes('libaas-tracker-default-rtdb.asia-southeast1.firebasedatabase.app'));
+    }
+
     async function pushToCloud(silent = false) {
-      const rawUrl = (state.cloudUrl || '').trim();
-      if (!rawUrl || !rawUrl.startsWith('https://')) {
+      const rawUrl = (state.cloudUrl || '').trim() || DEFAULT_CLOUD_URL;
+      if (!rawUrl.startsWith('https://')) {
         if (!silent) showToast('Enter a valid https:// endpoint URL');
         return;
       }
@@ -1522,34 +1440,38 @@
       isSyncingCloud = true;
       setSyncStatus('Syncing...', 'amber');
       try {
-        let url = await getAuthedCloudUrl(rawUrl, false);
-        let res = await fetch(url, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
-        });
-        if (res.status === 401 && firebaseAuth && firebaseAuth.currentUser) {
-          url = await getAuthedCloudUrl(rawUrl, true);
-          res = await fetch(url, {
+        if (isDefaultFirebaseRtdb(rawUrl)) {
+          await firebaseDb.ref('libaas-tracker').set(JSON.parse(JSON.stringify(state)));
+        } else {
+          let url = await getAuthedCloudUrl(rawUrl, false);
+          let res = await fetch(url, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(state)
           });
+          if (res.status === 401 && firebaseAuth && firebaseAuth.currentUser) {
+            url = await getAuthedCloudUrl(rawUrl, true);
+            res = await fetch(url, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(state)
+            });
+          }
+          if (!res.ok) throw new Error(res.status === 401 ? '401 Unauthorized — check RTDB URL & Rules' : 'HTTP ' + res.status);
         }
-        if (!res.ok) throw new Error(res.status === 401 ? '401 Unauthorized — check RTDB URL & Rules' : 'HTTP ' + res.status);
         setSyncStatus('Cloud Synced', 'emerald');
         if (!silent) showToast('Uploaded to shared cloud');
       } catch (err) {
         setSyncStatus('Sync failed', 'rose');
-        if (!silent) showToast('Cloud upload failed (' + (err.message || 'network') + ')');
+        if (!silent) showToast('Cloud upload failed (' + (err.code || err.message || 'network') + ')');
       } finally {
         isSyncingCloud = false;
       }
     }
 
     async function pullFromCloud(silent = false) {
-      const rawUrl = (state.cloudUrl || '').trim();
-      if (!rawUrl || !rawUrl.startsWith('https://')) {
+      const rawUrl = (state.cloudUrl || '').trim() || DEFAULT_CLOUD_URL;
+      if (!rawUrl.startsWith('https://')) {
         if (!silent) showToast('Enter a valid https:// endpoint URL');
         return;
       }
@@ -1563,14 +1485,20 @@
       isSyncingCloud = true;
       if (!silent) setSyncStatus('Pulling...', 'amber');
       try {
-        let url = await getAuthedCloudUrl(rawUrl, false);
-        let res = await fetch(url);
-        if (res.status === 401 && firebaseAuth && firebaseAuth.currentUser) {
-          url = await getAuthedCloudUrl(rawUrl, true);
-          res = await fetch(url);
+        let parsed = null;
+        if (isDefaultFirebaseRtdb(rawUrl)) {
+          const snap = await firebaseDb.ref('libaas-tracker').once('value');
+          parsed = snap.val();
+        } else {
+          let url = await getAuthedCloudUrl(rawUrl, false);
+          let res = await fetch(url);
+          if (res.status === 401 && firebaseAuth && firebaseAuth.currentUser) {
+            url = await getAuthedCloudUrl(rawUrl, true);
+            res = await fetch(url);
+          }
+          if (!res.ok) throw new Error(res.status === 401 ? '401 Unauthorized — check RTDB URL & Rules' : 'HTTP ' + res.status);
+          parsed = await res.json();
         }
-        if (!res.ok) throw new Error(res.status === 401 ? '401 Unauthorized — check RTDB URL & Rules' : 'HTTP ' + res.status);
-        const parsed = await res.json();
         if (!parsed || !Array.isArray(parsed.batches) || !Array.isArray(parsed.entries)) {
           if (silent) {
             setSyncStatus('Cloud Synced', 'emerald');
@@ -2179,6 +2107,15 @@
       if (authEmailEl) {
         authEmailEl.textContent = currentAuthUser ? (currentAuthUser.email || 'Signed in') : (isOfflinePreview ? 'Offline Preview Mode' : 'Not signed in');
       }
+      const authUidEl = document.getElementById('authAccountUid');
+      if (authUidEl) {
+        if (currentAuthUser && currentAuthUser.uid) {
+          authUidEl.textContent = 'UID: ' + currentAuthUser.uid;
+          authUidEl.classList.remove('hidden');
+        } else {
+          authUidEl.classList.add('hidden');
+        }
+      }
       if (authRoleBadge) {
         authRoleBadge.textContent = effectiveStaff ? 'Partner / Staff' : 'Owner';
         authRoleBadge.className = effectiveStaff
@@ -2196,20 +2133,6 @@
 
     function renderSecurityUI() {
       applyPartnerAndRoleUI();
-      const hasPin = Boolean(state.security && state.security.pinHash);
-      const badge = document.getElementById('pinStatusBadge');
-      const actionsRow = document.getElementById('pinActionsRow');
-      const lockLabel = document.getElementById('lockBtnLabel');
-      const autoLockToggle = document.getElementById('autoLockToggle');
-      if (badge) {
-        badge.textContent = hasPin ? 'PIN Active' : 'Not Set';
-        badge.className = hasPin
-          ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold'
-          : 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold';
-      }
-      if (actionsRow) actionsRow.classList.toggle('hidden', !hasPin);
-      if (lockLabel) lockLabel.textContent = hasPin ? 'Lock' : 'Set PIN';
-      if (autoLockToggle) autoLockToggle.checked = !(state.security && state.security.autoLock === false);
     }
 
     function syncAddFabUI(isOpen) {
@@ -3657,38 +3580,7 @@
       document.getElementById('confirmModal').classList.add('hidden');
     });
 
-    // SYNC, CSV, JSON, RESET HANDLERS
-    document.getElementById('btnCopySyncCode').addEventListener('click', () => {
-      const code = 'LIBAAS:' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-      copyText(code);
-      showToast('Sync code copied! Paste on another device.');
-    });
-
-    document.getElementById('btnPasteSyncCode').addEventListener('click', () => {
-      document.getElementById('syncPasteBox').classList.toggle('hidden');
-    });
-    document.getElementById('btnCancelSyncPaste').addEventListener('click', () => {
-      document.getElementById('syncPasteBox').classList.add('hidden');
-    });
-    document.getElementById('btnConfirmSyncPaste').addEventListener('click', () => {
-      const raw = document.getElementById('syncCodeInput').value.trim();
-      try {
-        const jsonStr = raw.startsWith('LIBAAS:')
-          ? decodeURIComponent(escape(atob(raw.slice(7))))
-          : raw;
-        const parsed = JSON.parse(jsonStr);
-        if (!parsed.batches || !parsed.entries) throw new Error('Invalid format');
-        state = parsed;
-        saveState();
-        renderAll();
-        document.getElementById('syncPasteBox').classList.add('hidden');
-        document.getElementById('syncCodeInput').value = '';
-        showToast('Device data synced!');
-      } catch (err) {
-        showToast('Invalid sync code or JSON');
-      }
-    });
-
+    // SYNC, CSV, JSON HANDLERS
     document.getElementById('autoSyncToggle').addEventListener('change', e => {
       state.autoSync = e.target.checked;
       saveState({ skipCloudPush: !state.autoSync });
@@ -3948,160 +3840,6 @@
       });
     });
 
-    // PIN Security Logic
-    let enteredPin = '';
-    let failedPinAttempts = 0;
-    let pinCooldownUntil = 0;
-    let lastHiddenAt = 0;
-
-    async function hashPin(pin, salt) {
-      const text = salt + ':' + pin;
-      if (window.crypto && window.crypto.subtle) {
-        const buf = new TextEncoder().encode(text);
-        const digest = await window.crypto.subtle.digest('SHA-256', buf);
-        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-      }
-      let h = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        h ^= text.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return 'fnv-' + (h >>> 0).toString(16);
-    }
-
-    function renderPinDots() {
-      const len = (state.security && state.security.pinLength) || 4;
-      const dotsEl = document.getElementById('pinDots');
-      if (!dotsEl) return;
-      const count = Math.max(len, enteredPin.length);
-      dotsEl.innerHTML = Array.from({ length: count }).map((_, i) =>
-        `<span class="w-3 h-3 rounded-full ${i < enteredPin.length ? 'bg-emerald-600 scale-110' : 'bg-slate-200'} transition"></span>`
-      ).join('');
-    }
-
-    function lockApp() {
-      if (!state.security || !state.security.pinHash) return;
-      enteredPin = '';
-      renderPinDots();
-      document.getElementById('pinPromptMsg').textContent = 'Enter your security PIN to continue';
-      document.getElementById('pinLockOverlay').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    async function verifyEnteredPin(autoCheck = false) {
-      if (!state.security || !state.security.pinHash) return;
-      const now = Date.now();
-      if (now < pinCooldownUntil) {
-        const secs = Math.ceil((pinCooldownUntil - now) / 1000);
-        document.getElementById('pinPromptMsg').textContent = `Too many attempts. Wait ${secs}s`;
-        return;
-      }
-      const hashed = await hashPin(enteredPin, state.security.salt || 'libaas');
-      if (hashed === state.security.pinHash) {
-        failedPinAttempts = 0;
-        enteredPin = '';
-        document.getElementById('pinLockOverlay').classList.add('hidden');
-        return;
-      }
-      if (!autoCheck || enteredPin.length >= (state.security.pinLength || 4)) {
-        failedPinAttempts++;
-        enteredPin = '';
-        renderPinDots();
-        if (failedPinAttempts >= 5) {
-          pinCooldownUntil = Date.now() + 30000;
-          document.getElementById('pinPromptMsg').textContent = 'Locked for 30s after 5 wrong tries';
-        } else {
-          document.getElementById('pinPromptMsg').textContent = `Incorrect PIN (${5 - failedPinAttempts} tries left)`;
-        }
-      }
-    }
-
-    document.querySelectorAll('[data-pin-key]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (enteredPin.length >= 6) return;
-        enteredPin += btn.dataset.pinKey;
-        renderPinDots();
-        if (state.security && enteredPin.length === (state.security.pinLength || 4)) {
-          verifyEnteredPin(true);
-        }
-      });
-    });
-
-    document.getElementById('pinKeyClear').addEventListener('click', () => {
-      enteredPin = '';
-      renderPinDots();
-    });
-
-    document.getElementById('pinKeyBack').addEventListener('click', () => {
-      enteredPin = enteredPin.slice(0, -1);
-      renderPinDots();
-    });
-
-    document.getElementById('btnPinUnlock').addEventListener('click', () => verifyEnteredPin(false));
-
-    document.addEventListener('keydown', e => {
-      const overlay = document.getElementById('pinLockOverlay');
-      if (!overlay || overlay.classList.contains('hidden')) return;
-      if (/^[0-9]$/.test(e.key) && enteredPin.length < 6) {
-        enteredPin += e.key;
-        renderPinDots();
-        if (state.security && enteredPin.length === (state.security.pinLength || 4)) {
-          verifyEnteredPin(true);
-        }
-      } else if (e.key === 'Backspace') {
-        enteredPin = enteredPin.slice(0, -1);
-        renderPinDots();
-      } else if (e.key === 'Enter') {
-        verifyEnteredPin(false);
-      }
-    });
-
-    document.getElementById('btnLockApp').addEventListener('click', () => {
-      if (state.security && state.security.pinHash) {
-        lockApp();
-      } else {
-        switchTab('menu');
-        const inp = document.getElementById('newPinInput');
-        if (inp) inp.focus();
-        showToast('Set a 4–6 digit PIN below');
-      }
-    });
-
-    document.getElementById('btnLockNow').addEventListener('click', lockApp);
-
-    document.getElementById('btnSavePin').addEventListener('click', async () => {
-      const pin = document.getElementById('newPinInput').value.trim();
-      if (!/^\d{4,6}$/.test(pin)) {
-        showToast('PIN must be 4 to 6 digits');
-        return;
-      }
-      const salt = Math.random().toString(36).slice(2, 10);
-      const pinHash = await hashPin(pin, salt);
-      const autoLock = document.getElementById('autoLockToggle').checked;
-      state.security = { pinHash, salt, pinLength: pin.length, autoLock };
-      document.getElementById('newPinInput').value = '';
-      saveState();
-      renderSecurityUI();
-      showToast('Security PIN saved & synced');
-    });
-
-    document.getElementById('autoLockToggle').addEventListener('change', e => {
-      if (!state.security) state.security = {};
-      state.security.autoLock = e.target.checked;
-      saveState();
-      showToast(e.target.checked ? 'Auto-lock enabled' : 'Auto-lock disabled');
-    });
-
-    document.getElementById('btnRemovePin').addEventListener('click', () => {
-      askConfirm('Remove PIN Lock?', 'Anyone with the dashboard link on this device will be able to view and edit.', () => {
-        delete state.security;
-        saveState();
-        renderSecurityUI();
-        showToast('PIN lock removed');
-      });
-    });
-
-
     // FIREBASE AUTHENTICATION & AUTHORITY HANDLERS
     function updateAuthUI() {
       const overlay = document.getElementById('authOverlay');
@@ -4184,9 +3922,7 @@
 
     // Initial Render & Lock Check + Auto-Pull on load / tab focus
     renderAll();
-    if (state.security && state.security.pinHash && state.security.autoLock !== false) {
-      lockApp();
-    }
+
     if (!firebaseAuth && state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
       pullFromCloud(true);
     }
@@ -4194,9 +3930,7 @@
       if (document.visibilityState === 'hidden') {
         lastHiddenAt = Date.now();
       } else if (document.visibilityState === 'visible') {
-        if (state.security && state.security.pinHash && state.security.autoLock !== false && lastHiddenAt && (Date.now() - lastHiddenAt > 300000)) {
-          lockApp();
-        }
+
         if (state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
           pullFromCloud(true);
         }
