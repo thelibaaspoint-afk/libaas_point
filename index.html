@@ -1495,11 +1495,11 @@
       }
     }
 
-    async function getAuthedCloudUrl(rawUrl) {
+    async function getAuthedCloudUrl(rawUrl, forceRefresh = false) {
       const base = (rawUrl || '').trim();
       if (!firebaseAuth || !firebaseAuth.currentUser) return base;
       try {
-        const token = await firebaseAuth.currentUser.getIdToken();
+        const token = await firebaseAuth.currentUser.getIdToken(forceRefresh);
         if (!token) return base;
         const sep = base.includes('?') ? '&' : '?';
         return `${base}${sep}auth=${encodeURIComponent(token)}`;
@@ -1514,19 +1514,29 @@
         if (!silent) showToast('Enter a valid https:// endpoint URL');
         return;
       }
-      if (firebaseAuth && !firebaseAuth.currentUser && location.hostname.includes('github.io')) {
+      if (firebaseAuth && !firebaseAuth.currentUser) {
+        setSyncStatus('Sign in to sync', 'amber');
+        if (!silent) showToast('Sign in with Firebase first to sync');
         return;
       }
       isSyncingCloud = true;
       setSyncStatus('Syncing...', 'amber');
       try {
-        const url = await getAuthedCloudUrl(rawUrl);
-        const res = await fetch(url, {
+        let url = await getAuthedCloudUrl(rawUrl, false);
+        let res = await fetch(url, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(state)
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (res.status === 401 && firebaseAuth && firebaseAuth.currentUser) {
+          url = await getAuthedCloudUrl(rawUrl, true);
+          res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          });
+        }
+        if (!res.ok) throw new Error(res.status === 401 ? '401 Unauthorized — check RTDB URL & Rules' : 'HTTP ' + res.status);
         setSyncStatus('Cloud Synced', 'emerald');
         if (!silent) showToast('Uploaded to shared cloud');
       } catch (err) {
@@ -1543,7 +1553,9 @@
         if (!silent) showToast('Enter a valid https:// endpoint URL');
         return;
       }
-      if (firebaseAuth && !firebaseAuth.currentUser && location.hostname.includes('github.io')) {
+      if (firebaseAuth && !firebaseAuth.currentUser) {
+        setSyncStatus('Sign in to sync', 'amber');
+        if (!silent) showToast('Sign in with Firebase first to sync');
         return;
       }
       if (isSyncingCloud) return;
@@ -1551,9 +1563,13 @@
       isSyncingCloud = true;
       if (!silent) setSyncStatus('Pulling...', 'amber');
       try {
-        const url = await getAuthedCloudUrl(rawUrl);
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        let url = await getAuthedCloudUrl(rawUrl, false);
+        let res = await fetch(url);
+        if (res.status === 401 && firebaseAuth && firebaseAuth.currentUser) {
+          url = await getAuthedCloudUrl(rawUrl, true);
+          res = await fetch(url);
+        }
+        if (!res.ok) throw new Error(res.status === 401 ? '401 Unauthorized — check RTDB URL & Rules' : 'HTTP ' + res.status);
         const parsed = await res.json();
         if (!parsed || !Array.isArray(parsed.batches) || !Array.isArray(parsed.entries)) {
           if (silent) {
@@ -4171,7 +4187,7 @@
     if (state.security && state.security.pinHash && state.security.autoLock !== false) {
       lockApp();
     }
-    if (state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
+    if (!firebaseAuth && state.autoSync !== false && state.cloudUrl && state.cloudUrl.startsWith('https://')) {
       pullFromCloud(true);
     }
     document.addEventListener('visibilitychange', () => {
