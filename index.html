@@ -2014,10 +2014,106 @@
           : `${combined.length} entries • ${fmtSmartINR(inSum)}`;
       }
 
-      if (combined.length === 0) {
+      const displayList = [];
+      const dcBuckets = {};
+      combined.forEach(item => {
+        if (item._kind === 'entry') {
+          const isDc = Boolean(item.fromDayClose || (item.note && item.note.includes('End-of-day')) || (item.title && item.title.startsWith('Day Close')));
+          if (isDc) {
+            const gKey = item.dayCloseId || `legacy-dc::${item.date}::${item.paymentMode || ''}`;
+            if (!dcBuckets[gKey]) {
+              dcBuckets[gKey] = { _kind: 'dc_group', groupKey: gKey, date: item.date, items: [] };
+              displayList.push(dcBuckets[gKey]);
+            }
+            dcBuckets[gKey].items.push(item);
+            return;
+          }
+        }
+        displayList.push(item);
+      });
+
+      const finalDisplay = displayList.map(item => {
+        if (item._kind === 'dc_group' && item.items.length === 1) return item.items[0];
+        return item;
+      });
+
+      if (finalDisplay.length === 0) {
         document.getElementById('activityList').innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">No entries match this filter.</div>`;
       } else {
-        document.getElementById('activityList').innerHTML = combined.map(item => {
+        document.getElementById('activityList').innerHTML = finalDisplay.map(item => {
+          if (item._kind === 'dc_group') {
+            const grpItems = item.items;
+            const totalAmt = grpItems.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+            const totalDue = grpItems.reduce((s, x) => s + (Number(x.saleemSoldAmount) || 0), 0);
+            const totalCollected = totalAmt + totalDue;
+            const totalPcs = grpItems.reduce((s, x) => s + (Number(x.pieces) || 0), 0);
+            const totalProfit = grpItems.reduce((s, x) => s + (Number(x.profit) || 0), 0);
+            const ownerSub = grpItems.reduce((s, x) => s + (x.paidToOwner ? (Number(x.amount) || 0) : 0), 0);
+            const partnerSub = grpItems.reduce((s, x) => s + (!x.paidToOwner ? ((Number(x.amount) || 0) + (Number(x.saleemSoldAmount) || 0)) : 0), 0);
+            const partnerEntries = grpItems.filter(x => !x.paidToOwner);
+            const pLabel = partnerEntries.length > 0 ? resolveEntryPartner(partnerEntries[0]).name : 'Partner';
+            const payMode = grpItems[0].paymentMode || 'Cash';
+            const uniqItemNames = [...new Set(grpItems.map(x => x.itemName).filter(Boolean))];
+            const safeKey = item.groupKey.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const firstTitle = (grpItems[0].title || 'Day Close').replace(/\s*\((Owner|[^)]+)\)\s*$/, '');
+            const cardTitle = firstTitle.startsWith('Day Close') && uniqItemNames.length > 1
+              ? `Day Close (${uniqItemNames.length} items)`
+              : firstTitle;
+
+            const splitBadges = [
+              `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-semibold">Day Close</span>`,
+              ownerSub > 0 ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Owner ${fmtSmartINR(ownerSub)}</span>` : '',
+              partnerSub > 0 ? `<span class="px-2 py-0.5 rounded-full ${totalDue > 0 ? 'bg-amber-50 text-amber-700' : 'bg-indigo-50 text-indigo-700'} text-[10px] font-semibold">${pLabel} ${fmtSmartINR(partnerSub)}${totalDue > 0 ? ' (Due)' : ''}</span>` : ''
+            ].filter(Boolean).join('');
+
+            const subLine = `${item.date} • ${payMode}${totalPcs > 0 ? ` • ${totalPcs} pcs` : ''}${uniqItemNames.length > 0 ? ` • ${uniqItemNames.slice(0, 2).join(', ')}${uniqItemNames.length > 2 ? ` +${uniqItemNames.length - 2}` : ''}` : ''}`;
+
+            const detailRows = grpItems.map(sub => {
+              const sLabel = sub.paidToOwner ? 'Owner' : resolveEntryPartner(sub).name;
+              const sAmt = sub.amount > 0 ? `+${fmtSmartINR(sub.amount)}` : `${fmtSmartINR(sub.saleemSoldAmount)} due`;
+              const sColor = sub.amount > 0 ? 'text-emerald-600' : 'text-amber-600';
+              const sTitle = sub.itemName ? `${sub.itemName} (${sub.pieces} pcs)` : (sub.title || 'Day Close');
+              return `
+                <div class="flex items-center justify-between gap-2 text-[11px] py-1">
+                  <div class="min-w-0">
+                    <span class="font-semibold text-slate-800">${sTitle}</span>
+                    <span class="text-slate-400"> • ${sLabel}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="font-bold ${sColor}">${sAmt}</span>
+                    <button type="button" data-edit-entry="${sub.id}" class="text-indigo-600 hover:text-indigo-800 font-semibold">Edit</button>
+                    <button type="button" data-delete-entry="${sub.id}" class="text-slate-400 hover:text-rose-600">Del</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            return `
+              <div class="bg-white rounded-2xl p-3.5 border border-violet-200/80 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <p class="text-sm font-bold text-slate-900 truncate">${cardTitle}</p>
+                      ${splitBadges}
+                    </div>
+                    <p class="text-xs text-slate-500">${subLine}</p>
+                    <div class="flex items-center gap-2">
+                      ${totalProfit > 0 ? `<span class="text-[11px] font-semibold text-emerald-600">+${fmtINR(totalProfit, 2)} profit</span>` : ''}
+                      <button type="button" data-toggle-dc="${safeKey}" class="text-[11px] font-semibold text-violet-600 hover:text-violet-800">Details (${grpItems.length})</button>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                    <span class="text-sm font-bold ${totalAmt > 0 ? 'text-emerald-600' : 'text-amber-600'}">${totalAmt > 0 ? '+' : ''}${fmtSmartINR(totalCollected)}</span>
+                    <button type="button" data-delete-dc="${item.groupKey}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete All</button>
+                  </div>
+                </div>
+                <div id="dc-detail-${safeKey}" class="hidden mt-2.5 pt-2 border-t border-slate-100 divide-y divide-slate-50">
+                  ${detailRows}
+                </div>
+              </div>
+            `;
+          }
+
           if (item._kind === 'expense') {
             return `
               <div class="bg-white rounded-2xl p-3.5 border border-rose-200/70 shadow-sm flex items-start justify-between gap-3">
@@ -2350,7 +2446,7 @@
       if (ownerCfgBox) ownerCfgBox.classList.toggle('hidden', lockedToPartner);
 
       // Enforce granular permissions in UI
-      document.querySelectorAll('[data-edit-entry], [data-delete-entry], [data-delete-expense], [data-edit-asset], [data-delete-asset]').forEach(el => {
+      document.querySelectorAll('[data-edit-entry], [data-delete-entry], [data-delete-dc], [data-delete-expense], [data-edit-asset], [data-delete-asset]').forEach(el => {
         el.classList.toggle('hidden', !canEditDelete);
       });
       document.querySelectorAll('[data-open-modal="return"]').forEach(el => el.classList.toggle('hidden', !canReturn));
@@ -3220,6 +3316,7 @@
         return;
       }
 
+      const dayCloseId = 'dc-' + Date.now();
       const createdIds = [];
       const ownerShare = actualTotal > 0 ? (ownerAmt / actualTotal) : 1;
       const partnerShare = actualTotal > 0 ? (partnerAmt / actualTotal) : 0;
@@ -3229,7 +3326,7 @@
           const id1 = 'ent-' + Date.now() + '-o';
           createdIds.push(id1);
           state.entries.unshift({
-            id: id1, date, title: noteText || 'Day Close (Owner)', note: 'End-of-day tally', fromDayClose: true,
+            id: id1, dayCloseId, date, title: noteText || 'Day Close (Owner)', note: 'End-of-day tally', fromDayClose: true,
             paymentMode: dcPayMode, amount: ownerAmt, paidToOwner: true, fromSale: true,
             saleemSoldAmount: 0, batchId: null, batchName: null, itemId: null, itemName: null,
             pieces: 0, unitPrice: 0, profit: 0
@@ -3239,7 +3336,7 @@
           const id2 = 'ent-' + Date.now() + '-p';
           createdIds.push(id2);
           state.entries.unshift({
-            id: id2, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally', fromDayClose: true,
+            id: id2, dayCloseId, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally', fromDayClose: true,
             paymentMode: dcPayMode, amount: partnerHanded ? partnerAmt : 0, paidToOwner: false,
             partnerId: pSel.partnerId, partnerName: pName, fromSale: true,
             saleemSoldAmount: partnerHanded ? 0 : partnerAmt, batchId: null, batchName: null, itemId: null, itemName: null,
@@ -3276,7 +3373,7 @@
             const idO = 'ent-' + Date.now() + '-' + idx + 'o';
             createdIds.push(idO);
             state.entries.unshift({
-              id: idO, date, title: `${baseTitle} (Owner)`, note: 'End-of-day stock tally', fromDayClose: true,
+              id: idO, dayCloseId, date, title: `${baseTitle} (Owner)`, note: 'End-of-day stock tally', fromDayClose: true,
               paymentMode: dcPayMode, amount: oAmt, paidToOwner: true, fromSale: true, saleemSoldAmount: 0,
               batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
               pieces: oPcs, unitPrice: oPcs > 0 ? Number((oAmt / oPcs).toFixed(2)) : 0,
@@ -3286,7 +3383,7 @@
             const idP = 'ent-' + Date.now() + '-' + idx + 'p';
             createdIds.push(idP);
             state.entries.unshift({
-              id: idP, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
+              id: idP, dayCloseId, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
               paymentMode: dcPayMode, amount: partnerHanded ? pAmt : 0, paidToOwner: false,
               partnerId: pSel.partnerId, partnerName: pName, fromSale: true,
               saleemSoldAmount: partnerHanded ? 0 : pAmt,
@@ -3299,7 +3396,7 @@
             const entId = 'ent-' + Date.now() + '-' + idx;
             createdIds.push(entId);
             state.entries.unshift({
-              id: entId, date, title: isOwnerOnly ? baseTitle : `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
+              id: entId, dayCloseId, date, title: isOwnerOnly ? baseTitle : `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
               paymentMode: dcPayMode,
               amount: (isOwnerOnly || partnerHanded) ? lineTotal : 0,
               paidToOwner: isOwnerOnly,
@@ -4134,6 +4231,37 @@
           saveState();
           renderAll();
           showToast('Operating expense deleted');
+        });
+        return;
+      }
+      const toggleDcBtn = e.target.closest('[data-toggle-dc]');
+      if (toggleDcBtn) {
+        const panel = document.getElementById('dc-detail-' + toggleDcBtn.dataset.toggleDc);
+        if (panel) panel.classList.toggle('hidden');
+        return;
+      }
+      const delDcBtn = e.target.closest('[data-delete-dc]');
+      if (delDcBtn) {
+        const gKey = delDcBtn.dataset.deleteDc;
+        askConfirm('Delete Entire Day Close?', 'Remove all split lines from this Day Close and restore deducted stock?', () => {
+          const toDelete = state.entries.filter(x => {
+            const isDc = Boolean(x.fromDayClose || (x.note && x.note.includes('End-of-day')) || (x.title && x.title.startsWith('Day Close')));
+            if (!isDc) return false;
+            const k = x.dayCloseId || `legacy-dc::${x.date}::${x.paymentMode || ''}`;
+            return k === gKey;
+          });
+          toDelete.forEach(ent => {
+            if (ent.batchId && ent.itemId && ent.pieces > 0) {
+              const batch = state.batches.find(b => b.id === ent.batchId);
+              const item = batch && batch.items.find(i => i.id === ent.itemId);
+              if (item) item.remainingQty = Math.min(item.qty, item.remainingQty + ent.pieces);
+            }
+          });
+          const delIds = new Set(toDelete.map(x => x.id));
+          state.entries = state.entries.filter(x => !delIds.has(x.id));
+          saveState();
+          renderAll();
+          showToast('Day Close deleted & stock restored');
         });
         return;
       }
