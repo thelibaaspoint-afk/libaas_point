@@ -24,7 +24,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen pb-24 md:pb-10">
+<body class="bg-slate-50 text-slate-900 min-h-screen pb-28 md:pb-20">
 
   <!-- Top App Bar -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -34,7 +34,10 @@
           <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">L</div>
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">LIBAAS Business Tracker</h1>
-            <p class="text-[11px] sm:text-xs text-slate-500 truncate">Inventory, Margins &amp; Daily Returns • <span id="syncBadgeText" class="text-emerald-600 font-medium">Synced</span></p>
+            <button type="button" id="btnSyncStatusJump" class="text-[11px] sm:text-xs text-slate-500 truncate flex items-center gap-1 hover:text-slate-800 transition">
+              <span>Inventory, Margins &amp; Returns •</span>
+              <span id="syncBadgeText" class="text-emerald-600 font-medium">Synced</span>
+            </button>
           </div>
         </div>
       </div>
@@ -49,10 +52,7 @@
           <span class="hidden sm:inline">Daily Report</span>
           <span class="sm:hidden">Report</span>
         </button>
-        <button id="btnQuickAddHeader" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-semibold shadow-sm transition">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>Add</span>
-        </button>
+
       </div>
     </div>
 
@@ -61,9 +61,8 @@
       <div class="max-w-5xl mx-auto px-4 flex items-center gap-1" id="desktopNav">
         <button type="button" data-tab="overview" class="nav-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-emerald-600 text-emerald-600">Overview</button>
         <button type="button" data-tab="activity" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Returns &amp; Sales</button>
-        <button type="button" data-tab="saleem" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Partner Ledger</button>
-        <button type="button" data-tab="inventory" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Stock Batches</button>
-        <button type="button" data-tab="sync" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Sync &amp; Export</button>
+        <button type="button" data-tab="inventory" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Stock &amp; Assets</button>
+        <button type="button" data-tab="menu" class="nav-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Menu</button>
       </div>
     </div>
   </header>
@@ -126,6 +125,18 @@
           <span id="kpiTargetLabel">Target: ₹35,350</span>
         </div>
       </div>
+
+      <!-- Low Stock Alert Banner (auto-shown when items <= threshold) -->
+      <button type="button" id="lowStockAlertBanner" class="hidden w-full text-left bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 hover:bg-amber-100/70 transition">
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+            <span>Low Stock Alert</span>
+            <span id="lowStockCountBadge" class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[10px] font-bold"></span>
+          </p>
+          <p id="lowStockAlertText" class="text-xs text-amber-800 truncate mt-0.5"></p>
+        </div>
+        <span class="text-xs font-semibold text-amber-800 shrink-0">View &rsaquo;</span>
+      </button>
 
       <!-- Saleem's Account Quick Banner -->
       <button type="button" id="btnJumpSaleem" class="w-full text-left bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4 shadow-sm hover:opacity-95 transition flex items-center justify-between gap-3">
@@ -198,9 +209,10 @@
           <h2 class="text-base font-bold text-slate-900">Returns &amp; Sales Ledger</h2>
           <p id="activitySummarySub" class="text-xs text-slate-500">9 entries • ₹16,180 total</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" data-open-modal="sale" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Sale</button>
-          <button type="button" data-open-modal="return" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Return</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-open-modal="sale" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Sale</button>
+          <button type="button" data-open-modal="return" class="px-2.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold">+ Return</button>
+          <button type="button" data-open-modal="expense" class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">+ Expense</button>
         </div>
       </div>
 
@@ -211,6 +223,7 @@
         <button type="button" data-filter="sale" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Sales Only</button>
         <button type="button" data-filter="saleem" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">From Partner</button>
         <button type="button" data-filter="owner" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Direct to Owner</button>
+        <button type="button" data-filter="expense" class="act-filter px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Expenses (OpEx)</button>
       </div>
 
       <div id="activityList" class="space-y-2.5"></div>
@@ -218,7 +231,7 @@
 
     <!-- SALEEM'S LEDGER TAB -->
     <section id="tab-saleem" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <h2 id="partnerTabHeading" class="text-base font-bold text-slate-900">Partner Account</h2>
           <p class="text-xs text-slate-500">Collections, direct owner payments &amp; daily balance</p>
@@ -254,23 +267,68 @@
 
     <!-- INVENTORY TAB -->
     <section id="tab-inventory" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-slate-900">Stock Batches &amp; Remaining Qty</h2>
           <p id="inventorySummarySub" class="text-xs text-slate-500">3 batches • 169 / 240 pcs left</p>
         </div>
-        <button type="button" data-open-modal="batch" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Add Batch</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" data-open-modal="asset" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold">+ Asset</button>
+          <button type="button" data-open-modal="batch" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Batch</button>
+        </div>
       </div>
 
       <div id="batchesList" class="space-y-3"></div>
+
+      <!-- Assets in Holding -->
+      <div class="pt-3 border-t border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Assets in Holding (Investment Expenses)</h3>
+            <p id="assetsSummarySub" class="text-xs text-slate-500">0 assets • ₹0</p>
+          </div>
+          <button type="button" data-open-modal="asset" class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold">+ Add Asset</button>
+        </div>
+        <div id="assetsList" class="space-y-2.5"></div>
+      </div>
     </section>
 
-    <!-- SYNC & EXPORT TAB -->
-    <section id="tab-sync" class="tab-panel hidden space-y-4">
+    <!-- MENU TAB (Business Hub: People, Sync, Backups, Security) -->
+    <section id="tab-menu" class="tab-panel hidden space-y-4">
       <div>
-        <h2 class="text-base font-bold text-slate-900">Synchronized Data &amp; Exports</h2>
-        <p class="text-xs text-slate-500">Keep mobile &amp; desktop devices in sync and export reports</p>
+        <h2 class="text-base font-bold text-slate-900">Business Menu</h2>
+        <p class="text-xs text-slate-500">Partner accountability, cloud sync, backups &amp; store controls</p>
       </div>
+
+      <!-- 1. People & Cash Accountability -->
+      <button type="button" id="btnMenuPartner" class="w-full text-left bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-indigo-300 transition flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900">Partner Account</h3>
+            <p class="text-xs text-slate-500 truncate">Daily collections, handovers &amp; advance/pending balance</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+      </button>
+
+      <!-- 2. End-of-Day Report Shortcut -->
+      <button type="button" data-open-modal="report" class="w-full text-left bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:border-emerald-300 transition flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900">Daily WhatsApp Report</h3>
+            <p class="text-xs text-slate-500 truncate">Generate &amp; send end-of-day sales, split &amp; low-stock summary</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+      </button>
+
+      <div id="menuSyncSection"></div>
 
       <!-- Multi-Device Sync Card -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
@@ -329,7 +387,7 @@
       <!-- Export to Excel / Google Sheets & JSON -->
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
         <h3 class="text-sm font-bold text-slate-800">Export &amp; Backup</h3>
-        <p class="text-xs text-slate-500">Download your complete tracker with stock quantities, remaining pieces, selling prices, and daily returns as CSV or JSON.</p>
+        <p class="text-xs text-slate-500">Download your complete tracker with stock quantities, assets in holding, operating expenses, and daily returns as CSV or JSON.</p>
         <div class="flex flex-wrap gap-2">
           <button type="button" id="btnExportCsv" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5">
             <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export CSV (Excel / Sheets)
@@ -417,34 +475,41 @@
 
   </main>
 
-  <!-- Thumb-Zone Quick Sale FAB -->
-  <button id="btnFloatingNewSale" type="button" aria-label="New Sale" class="fixed bottom-16 right-4 md:bottom-6 md:right-6 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold shadow-lg shadow-emerald-600/30 transition">
-    <i data-lucide="plus" class="w-4 h-4"></i>
+  <!-- Thumb-Zone Quick Sale Sticky Button -->
+  <button id="btnFloatingNewSale" type="button" aria-label="New Sale" class="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-30 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold shadow-lg shadow-emerald-600/30 transition">
+    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
     <span>New Sale</span>
   </button>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 py-1.5">
-    <div class="grid grid-cols-5 gap-1">
-      <button type="button" data-tab="overview" class="mobile-nav-btn flex flex-col items-center py-1 text-emerald-600">
+  <!-- Desktop Bottom-Center Primary Add CTA -->
+  <button id="btnDesktopCenterAdd" type="button" aria-label="Add Entry" aria-expanded="false" aria-controls="quickActionModal" class="hidden md:inline-flex fixed bottom-5 left-1/2 -translate-x-1/2 z-30 items-center gap-2 px-5 py-3 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold shadow-lg shadow-emerald-600/35 transition">
+    <i data-lucide="plus" class="w-4 h-4 add-fab-icon transition-transform duration-200"></i>
+    <span>Add Entry</span>
+  </button>
+
+  <!-- Mobile Bottom Navigation with Bottom-Center Primary Add -->
+  <nav aria-label="Primary navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5 pb-[max(0.45rem,env(safe-area-inset-bottom))]">
+    <div class="grid grid-cols-5 items-center gap-1">
+      <button type="button" data-tab="overview" aria-current="page" class="mobile-nav-btn flex flex-col items-center py-1 text-emerald-600">
         <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
         <span class="text-[10px] font-semibold mt-0.5">Overview</span>
       </button>
       <button type="button" data-tab="activity" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
         <i data-lucide="receipt" class="w-5 h-5"></i>
-        <span class="text-[10px] font-medium mt-0.5">Activity</span>
+        <span class="text-[10px] font-medium mt-0.5">Ledger</span>
       </button>
-      <button type="button" data-tab="saleem" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
-        <i data-lucide="wallet" class="w-5 h-5"></i>
-        <span class="text-[10px] font-medium mt-0.5">Partner</span>
-      </button>
+      <div class="flex justify-center">
+        <button id="btnCenterAdd" type="button" aria-label="Add Entry" aria-expanded="false" aria-controls="quickActionModal" class="w-14 h-14 -mt-6 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white shadow-lg shadow-emerald-600/35 border-4 border-slate-50 flex items-center justify-center transition">
+          <i data-lucide="plus" class="w-6 h-6 add-fab-icon transition-transform duration-200"></i>
+        </button>
+      </div>
       <button type="button" data-tab="inventory" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
         <i data-lucide="boxes" class="w-5 h-5"></i>
         <span class="text-[10px] font-medium mt-0.5">Stock</span>
       </button>
-      <button type="button" data-tab="sync" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
-        <i data-lucide="refresh-cw" class="w-5 h-5"></i>
-        <span class="text-[10px] font-medium mt-0.5">Sync</span>
+      <button type="button" data-tab="menu" class="mobile-nav-btn flex flex-col items-center py-1 text-slate-500">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-0.5">Menu</span>
       </button>
     </div>
   </nav>
@@ -456,22 +521,32 @@
         <h3 class="text-sm font-bold text-slate-900">Quick Action</h3>
         <button type="button" class="close-modal p-1 text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <button type="button" data-open-modal="dayclose" class="w-full p-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-left flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center"><i data-lucide="clipboard-check" class="w-4 h-4"></i></div>
-        <div><p class="text-sm font-bold text-slate-900">Day Close (Stock Tally)</p><p class="text-xs text-slate-500">Enter remaining stock &amp; total cash/UPI collected</p></div>
-      </button>
       <button type="button" data-open-modal="sale" class="w-full p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-left flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4"></i></div>
-        <div><p class="text-sm font-bold text-slate-900">Add Sale</p><p class="text-xs text-slate-500">Quick-tap individual sale</p></div>
+        <div><p class="text-sm font-bold text-slate-900">New Sale</p><p class="text-xs text-slate-500">Quick-tap POS item sale</p></div>
+      </button>
+      <button type="button" data-open-modal="dayclose" class="w-full p-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-left flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center"><i data-lucide="clipboard-check" class="w-4 h-4"></i></div>
+        <div><p class="text-sm font-bold text-slate-900">Day Close (Stock Tally)</p><p class="text-xs text-slate-500">Remaining stock &amp; owner/partner cash split</p></div>
       </button>
       <button type="button" data-open-modal="return" class="w-full p-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-left flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i data-lucide="indian-rupee" class="w-4 h-4"></i></div>
-        <div><p class="text-sm font-bold text-slate-900">Add Daily Return</p><p class="text-xs text-slate-500">Record cash/UPI collection or Saleem handover</p></div>
+        <div><p class="text-sm font-bold text-slate-900">Add Daily Return / Handover</p><p class="text-xs text-slate-500">Cash/UPI receipt or partner handover</p></div>
       </button>
-      <button type="button" data-open-modal="batch" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-left flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center"><i data-lucide="package-plus" class="w-4 h-4"></i></div>
-        <div><p class="text-sm font-bold text-slate-900">Add Stock Batch</p><p class="text-xs text-slate-500">Add new inventory, GST &amp; delivery costs</p></div>
+      <button type="button" data-open-modal="expense" class="w-full p-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-left flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></div>
+        <div><p class="text-sm font-bold text-slate-900">Add Operating Expense (OpEx)</p><p class="text-xs text-slate-500">Rent, electricity, bags, tailoring</p></div>
       </button>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" data-open-modal="batch" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-left flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center shrink-0"><i data-lucide="package-plus" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">Stock Batch</p><p class="text-[10px] text-slate-500 truncate">New inventory</p></div>
+        </button>
+        <button type="button" data-open-modal="asset" class="p-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-left flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0"><i data-lucide="building-2" class="w-4 h-4"></i></div>
+          <div class="min-w-0"><p class="text-xs font-bold text-slate-900 truncate">Asset / CapEx</p><p class="text-[10px] text-slate-500 truncate">Racks, deposits</p></div>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -865,6 +940,162 @@
     </div>
   </div>
 
+  <!-- ADD ASSET / INVESTMENT EXPENSE MODAL -->
+  <div id="assetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="assetModalTitle" class="text-base font-bold text-slate-900">Add Asset in Holding</h3>
+          <p class="text-[11px] text-slate-500">Counted in Total Investment &amp; tracked as a holding asset</p>
+        </div>
+        <button type="button" aria-label="Close Add Asset" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="assetForm" class="p-4 space-y-3 overflow-y-auto">
+        <input type="hidden" id="assetEditId" value="" />
+        <div>
+          <label for="assetName" class="block text-xs font-semibold text-slate-700 mb-1">Asset / Expense Name *</label>
+          <input id="assetName" type="text" required placeholder="e.g. Display Racks, Mannequins, Shop Deposit" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="assetCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="assetCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="Shop Fixtures & Racks">Shop Fixtures &amp; Racks</option>
+              <option value="Equipment & Tech">Equipment &amp; Tech</option>
+              <option value="Signage & Branding">Signage &amp; Branding</option>
+              <option value="Security Deposit">Security Deposit</option>
+              <option value="Other Asset">Other Asset</option>
+            </select>
+          </div>
+          <div>
+            <label for="assetDate" class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input id="assetDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="assetAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount Invested (₹) *</label>
+            <input id="assetAmount" type="number" min="1" step="any" required placeholder="e.g. 5000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="assetHoldingValue" class="block text-xs font-semibold text-slate-700 mb-1">Holding Value (₹)</label>
+            <input id="assetHoldingValue" type="number" min="0" step="any" placeholder="Defaults to invested" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label for="assetNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+          <input id="assetNotes" type="text" placeholder="e.g. Paid via UPI, refundable deposit" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <button id="assetSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm">Save Asset &amp; Update Investment</button>
+      </form>
+    </div>
+  </div>
+
+
+
+  <!-- RECOVER / PARTIAL SELL ASSET MODAL -->
+  <div id="recoverAssetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Recover / Sell Asset</h3>
+          <p id="recoverAssetSub" class="text-[11px] text-slate-500">Convert holding value into Returns</p>
+        </div>
+        <button type="button" aria-label="Close Recover Asset" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="recoverAssetForm" class="p-4 space-y-3 overflow-y-auto">
+        <input type="hidden" id="recoverAssetId" value="" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="recoverAssetAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount Recovered (₹) *</label>
+            <input id="recoverAssetAmount" type="number" min="1" step="any" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="recoverAssetMode" class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <select id="recoverAssetMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div id="recoverPartialBox" class="hidden bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-200">
+          <p class="text-[11px] font-semibold text-slate-700">Recovered less than holding value — what should happen to the remaining balance?</p>
+          <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input type="radio" name="recoverRemainderMode" value="keep" checked class="text-emerald-600" />
+            <span>Keep remaining value in holding (partial recovery)</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input type="radio" name="recoverRemainderMode" value="close" class="text-emerald-600" />
+            <span>Close asset completely (remove from holding)</span>
+          </label>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">Add to Returns</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD OPERATING EXPENSE (OpEx) MODAL -->
+  <div id="expenseModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Add Operating Expense (OpEx)</h3>
+          <p class="text-[11px] text-slate-500">Day-to-day shop costs — deducts from Net Profit, not Stock/Assets</p>
+        </div>
+        <button type="button" aria-label="Close Add Expense" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="expenseForm" class="p-4 space-y-3 overflow-y-auto">
+        <div>
+          <label for="expenseTitle" class="block text-xs font-semibold text-slate-700 mb-1">Expense Description *</label>
+          <input id="expenseTitle" type="text" required placeholder="e.g. Shop Rent, Carry Bags, Electricity Bill" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expenseCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select id="expenseCategory" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="Shop Rent">Shop Rent</option>
+              <option value="Electricity & Utilities">Electricity &amp; Utilities</option>
+              <option value="Packaging & Bags">Packaging &amp; Bags</option>
+              <option value="Tailoring & Alterations">Tailoring &amp; Alterations</option>
+              <option value="Staff / Transport">Staff / Transport</option>
+              <option value="Other Expense">Other Expense</option>
+            </select>
+          </div>
+          <div>
+            <label for="expenseDate" class="block text-xs font-semibold text-slate-700 mb-1">Date *</label>
+            <input id="expenseDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expenseAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label>
+            <input id="expenseAmount" type="number" min="1" step="any" required placeholder="e.g. 500" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label for="expenseMode" class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+            <select id="expenseMode" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="expenseNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
+          <input id="expenseNotes" type="text" placeholder="e.g. Paid for December" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm">Save Operating Expense</button>
+      </form>
+    </div>
+  </div>
+
   <!-- PIN LOCK OVERLAY -->
   <div id="pinLockOverlay" class="fixed inset-0 z-50 hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl text-center space-y-5">
@@ -912,6 +1143,8 @@
         whatsappNumber: '',
         cloudUrl: '',
         lastUpdated: '2026-12-11T12:41:00+05:30',
+        assets: [],
+        expenses: [],
         batches: [
           {
             id: 'batch-3',
@@ -1301,6 +1534,13 @@
       let delivery = 0;
       let extra = 0;
       let fullSelloutProfit = 0;
+      let assetsInvested = 0;
+      let assetsHoldingValue = 0;
+      (state.assets || []).forEach(a => {
+        assetsInvested += Number(a.amount) || 0;
+        assetsHoldingValue += a.currentValue !== undefined ? (Number(a.currentValue) || 0) : (Number(a.amount) || 0);
+      });
+      totalInvested += assetsInvested;
 
       state.batches.forEach(b => {
         totalInvested += Number(b.totalCost) || 0;
@@ -1346,17 +1586,25 @@
       const avgCost = totalQty > 0 ? totalInvested / totalQty : 0;
       const saleemNet = handedOverBySaleem - soldWithSaleem;
 
+      let totalExpenses = 0;
+      (state.expenses || []).forEach(x => {
+        totalExpenses += Number(x.amount) || 0;
+      });
+      const netProfit = trackedProfit - totalExpenses;
+      const stockInvested = totalInvested - assetsInvested;
+      const avgStockCost = totalQty > 0 ? stockInvested / totalQty : 0;
       return {
-        totalInvested, totalQty, stockLeft, estStockValue, baseCost, gst, delivery, extra, fullSelloutProfit,
+        totalInvested, stockInvested, assetsInvested, assetsHoldingValue, totalExpenses, netProfit,
+        totalQty, stockLeft, estStockValue, baseCost, gst, delivery, extra, fullSelloutProfit,
         totalReturns, trackedProfit, paidToOwner, handedOverBySaleem, soldWithSaleem, saleemNet,
-        toRecover, recoveryPct, avgCost
+        toRecover, recoveryPct, avgCost: avgStockCost
       };
     }
 
     function renderAll() {
       const m = computeMetrics();
       renderOverview(m);
-      renderActivity();
+      renderActivity(m);
       renderSaleem(m);
       renderInventory();
       renderSyncInputs();
@@ -1365,14 +1613,29 @@
 
     function renderOverview(m) {
       document.getElementById('kpiInvested').textContent = fmtSmartINR(m.totalInvested);
-      document.getElementById('kpiAvgCost').textContent = `Avg cost: ${fmtINR(m.avgCost, 2)}/pc`;
+      document.getElementById('kpiAvgCost').textContent = m.assetsInvested > 0 ? `Stock ${fmtSmartINR(m.stockInvested)} + Assets ${fmtSmartINR(m.assetsInvested)}` : `Avg cost: ${fmtINR(m.avgCost, 2)}/pc`;
       document.getElementById('kpiReturns').textContent = fmtSmartINR(m.totalReturns);
       const receiptCount = state.entries.filter(e => (Number(e.amount) || 0) > 0).length;
       document.getElementById('kpiReceipts').textContent = `${receiptCount} receipts`;
       document.getElementById('kpiToRecover').textContent = fmtSmartINR(m.toRecover);
-      document.getElementById('kpiTrackedProfit').textContent = `Tracked profit: ${fmtINR(m.trackedProfit, 2)}`;
+      document.getElementById('kpiTrackedProfit').textContent = m.totalExpenses > 0
+        ? `Net profit: ${fmtINR(m.netProfit, 2)} (OpEx -${fmtSmartINR(m.totalExpenses)})`
+        : `Tracked profit: ${fmtINR(m.trackedProfit, 2)}`;
       document.getElementById('kpiStockLeft').textContent = `${m.stockLeft} pcs left`;
       document.getElementById('kpiStockValue').textContent = `Est. value: ${fmtSmartINR(m.estStockValue)}`;
+
+      const threshold = Number(state.lowStockThreshold ?? 5);
+      const lowItems = getAllAvailableItems().filter(it => (Number(it.remainingQty) || 0) <= threshold);
+      const alertBanner = document.getElementById('lowStockAlertBanner');
+      if (alertBanner) {
+        if (lowItems.length > 0) {
+          alertBanner.classList.remove('hidden');
+          document.getElementById('lowStockCountBadge').textContent = `${lowItems.length} item${lowItems.length === 1 ? '' : 's'}`;
+          document.getElementById('lowStockAlertText').textContent = lowItems.map(it => `${it.name} (${it.remainingQty} left)`).join(' • ');
+        } else {
+          alertBanner.classList.add('hidden');
+        }
+      }
 
       document.getElementById('kpiRecoveryPct').textContent = `${m.recoveryPct.toFixed(1)}%`;
       document.getElementById('kpiRecoveryBar').style.width = `${m.recoveryPct.toFixed(1)}%`;
@@ -1390,7 +1653,7 @@
         { label: 'Base cost', val: m.baseCost, color: 'bg-emerald-500' },
         { label: 'GST', val: m.gst, color: 'bg-amber-500' },
         { label: 'Delivery', val: m.delivery, color: 'bg-indigo-500' },
-        { label: 'Extra exp.', val: m.extra, color: 'bg-slate-400' }
+        { label: 'Assets', val: m.assetsInvested, color: 'bg-teal-500' }
       ];
       document.getElementById('investmentBreakdownList').innerHTML = invItems.map(item => `
         <div class="flex items-center justify-between bg-slate-50 rounded-xl px-2.5 py-1.5">
@@ -1483,10 +1746,10 @@
       investmentChartInstance = new Chart(ctx2, {
         type: 'doughnut',
         data: {
-          labels: ['Base Cost', 'GST', 'Delivery', 'Extra'],
+          labels: ['Base Cost', 'GST', 'Delivery', 'Assets'],
           datasets: [{
-            data: [m.baseCost, m.gst, m.delivery, m.extra],
-            backgroundColor: ['#10b981', '#f59e0b', '#6366f1', '#94a3b8'],
+            data: [m.baseCost, m.gst, m.delivery, m.assetsInvested],
+            backgroundColor: ['#10b981', '#f59e0b', '#6366f1', '#14b8a6'],
             borderWidth: 0
           }]
         },
@@ -1499,71 +1762,140 @@
       });
     }
 
-    function renderActivity() {
-      const filtered = state.entries.filter(e => {
-        const isDayClose = Boolean(e.fromDayClose || (e.note && e.note.includes('End-of-day')) || (e.title && e.title.startsWith('Day Close')));
-        if (activityFilter === 'dayclose') return isDayClose;
-        if (activityFilter === 'sale') return e.fromSale;
-        if (activityFilter === 'saleem') return !e.paidToOwner;
-        if (activityFilter === 'owner') return e.paidToOwner;
-        return true;
-      }).sort((a, b) => b.date.localeCompare(a.date));
+    function renderActivity(m) {
+      m = m || computeMetrics();
+      const expenses = (state.expenses || []).map(x => ({ ...x, _kind: 'expense' }));
+      const entries = (state.entries || []).map(e => ({ ...e, _kind: 'entry' }));
 
-      const sum = filtered.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
-      document.getElementById('activitySummarySub').textContent = `${filtered.length} entries • ${fmtSmartINR(sum)}`;
+      let combined = [];
+      if (activityFilter === 'expense') {
+        combined = expenses;
+      } else {
+        const filteredEntries = entries.filter(e => {
+          const isDayClose = Boolean(e.fromDayClose || (e.note && e.note.includes('End-of-day')) || (e.title && e.title.startsWith('Day Close')));
+          if (activityFilter === 'dayclose') return isDayClose;
+          if (activityFilter === 'sale') return e.fromSale;
+          if (activityFilter === 'saleem') return !e.paidToOwner;
+          if (activityFilter === 'owner') return e.paidToOwner;
+          return true;
+        });
+        combined = activityFilter === 'all' ? [...filteredEntries, ...expenses] : filteredEntries;
+      }
+      combined.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-      if (filtered.length === 0) {
-        document.getElementById('activityList').innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">No entries match this filter.</div>`;
-        return;
+      if (activityFilter === 'expense') {
+        const expSum = combined.reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+        document.getElementById('activitySummarySub').textContent = `${combined.length} expenses • -${fmtSmartINR(expSum)} OpEx`;
+      } else {
+        const inSum = combined.filter(x => x._kind === 'entry').reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+        const expSum = combined.filter(x => x._kind === 'expense').reduce((acc, x) => acc + (Number(x.amount) || 0), 0);
+        document.getElementById('activitySummarySub').textContent = expSum > 0
+          ? `${combined.length} items • +${fmtSmartINR(inSum)} in • -${fmtSmartINR(expSum)} OpEx`
+          : `${combined.length} entries • ${fmtSmartINR(inSum)}`;
       }
 
-      document.getElementById('activityList').innerHTML = filtered.map(e => {
-        const isDcEntry = Boolean(e.fromDayClose || (e.note && e.note.includes('End-of-day')) || (e.title && e.title.startsWith('Day Close')));
-        const dcBadge = isDcEntry
-          ? `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-semibold">Day Close</span>`
-          : '';
-        const pLabel = (state.partnerName || 'Saleem').trim() || 'Saleem';
-        const badge = e.paidToOwner
-          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Paid to owner</span>${dcBadge}`
-          : (e.saleemSoldAmount > 0 && e.amount === 0
-            ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">With ${pLabel}</span>${dcBadge}`
-            : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${pLabel}</span>${dcBadge}`);
-
-        const itemInfo = e.batchName && e.itemName
-          ? ` • <strong>${e.batchName}</strong> / ${e.itemName} (${e.pieces} pcs${e.unitPrice ? ` @ ${fmtSmartINR(e.unitPrice)}` : ''})`
-          : '';
-
-        const profitLine = e.profit > 0
-          ? `<span class="text-[11px] font-semibold text-emerald-600">+${fmtINR(e.profit, 2)} profit</span>`
-          : '';
-
-        const amountDisplay = e.amount > 0
-          ? `<span class="text-sm font-bold text-emerald-600">+${fmtSmartINR(e.amount)}</span>`
-          : `<span class="text-sm font-bold text-amber-600">${fmtSmartINR(e.saleemSoldAmount)}</span>`;
-
-        return `
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-start justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <p class="text-sm font-bold text-slate-900 truncate">${e.title}</p>
-                ${badge}
+      if (combined.length === 0) {
+        document.getElementById('activityList').innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">No entries match this filter.</div>`;
+      } else {
+        document.getElementById('activityList').innerHTML = combined.map(item => {
+          if (item._kind === 'expense') {
+            return `
+              <div class="bg-white rounded-2xl p-3.5 border border-rose-200/70 shadow-sm flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <p class="text-sm font-bold text-slate-900 truncate">${item.title}</p>
+                    <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 text-[10px] font-semibold">OpEx • ${item.category || 'Expense'}</span>
+                  </div>
+                  <p class="text-xs text-slate-500">${item.date} • ${item.paymentMode || 'Cash'}</p>
+                  ${item.notes ? `<p class="text-[11px] text-slate-400">${item.notes}</p>` : ''}
+                </div>
+                <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                  <span class="text-sm font-bold text-rose-600">-${fmtSmartINR(item.amount)}</span>
+                  <button type="button" data-delete-expense="${item.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+                </div>
               </div>
-              <p class="text-xs text-slate-500">${e.date} • ${e.paymentMode}${itemInfo}</p>
-              <div class="flex items-center gap-2">
-                ${profitLine}
-                ${e.note ? `<span class="text-[11px] text-slate-400">${e.note}</span>` : ''}
+            `;
+          }
+
+          const e = item;
+          const isDcEntry = Boolean(e.fromDayClose || (e.note && e.note.includes('End-of-day')) || (e.title && e.title.startsWith('Day Close')));
+          const dcBadge = isDcEntry
+            ? `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-semibold">Day Close</span>`
+            : '';
+          const pLabel = (state.partnerName || 'Saleem').trim() || 'Saleem';
+          const badge = e.paidToOwner
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Paid to owner</span>${dcBadge}`
+            : (e.saleemSoldAmount > 0 && e.amount === 0
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-semibold">With ${pLabel}</span>${dcBadge}`
+              : `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-semibold">${pLabel}</span>${dcBadge}`);
+
+          const itemInfo = e.batchName && e.itemName
+            ? ` • <strong>${e.batchName}</strong> / ${e.itemName} (${e.pieces} pcs${e.unitPrice ? ` @ ${fmtSmartINR(e.unitPrice)}` : ''})`
+            : '';
+
+          const profitLine = e.profit > 0
+            ? `<span class="text-[11px] font-semibold text-emerald-600">+${fmtINR(e.profit, 2)} profit</span>`
+            : '';
+
+          const amountDisplay = e.amount > 0
+            ? `<span class="text-sm font-bold text-emerald-600">+${fmtSmartINR(e.amount)}</span>`
+            : `<span class="text-sm font-bold text-amber-600">${fmtSmartINR(e.saleemSoldAmount)}</span>`;
+
+          return `
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-sm font-bold text-slate-900 truncate">${e.title}</p>
+                  ${badge}
+                </div>
+                <p class="text-xs text-slate-500">${e.date} • ${e.paymentMode}${itemInfo}</p>
+                <div class="flex items-center gap-2">
+                  ${profitLine}
+                  ${e.note ? `<span class="text-[11px] text-slate-400">${e.note}</span>` : ''}
+                </div>
+              </div>
+              <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                ${amountDisplay}
+                <div class="flex items-center gap-2.5">
+                  <button type="button" data-edit-entry="${e.id}" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">Edit</button>
+                  <button type="button" data-delete-entry="${e.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+                </div>
               </div>
             </div>
-            <div class="text-right shrink-0 flex flex-col items-end gap-1">
-              ${amountDisplay}
-              <div class="flex items-center gap-2.5">
-                <button type="button" data-edit-entry="${e.id}" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">Edit</button>
-                <button type="button" data-delete-entry="${e.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+          `;
+        }).join('');
+      }
+
+      const assets = state.assets || [];
+      document.getElementById('assetsSummarySub').textContent = `${assets.length} asset${assets.length === 1 ? '' : 's'} • Holding value: ${fmtSmartINR(m.assetsHoldingValue)}`;
+      document.getElementById('assetsList').innerHTML = assets.length === 0
+        ? `<div class="bg-white rounded-2xl p-4 border border-dashed border-slate-200 text-center text-xs text-slate-500">No assets in holding yet. Add racks, fixtures, equipment, or deposits to track them as investments.</div>`
+        : assets.map(a => {
+          const holdVal = a.currentValue !== undefined ? (Number(a.currentValue) || 0) : (Number(a.amount) || 0);
+          const holdSub = holdVal !== (Number(a.amount) || 0)
+            ? `<p class="text-[11px] text-teal-700 font-medium">Holding: ${fmtSmartINR(holdVal)}</p>`
+            : '';
+          return `
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <p class="text-sm font-bold text-slate-900 truncate">${a.name}</p>
+                  <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 text-[10px] font-semibold">${a.category || 'Asset'}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">${a.date}${a.notes ? ' • ' + a.notes : ''}</p>
+              </div>
+              <div class="text-right shrink-0 space-y-1">
+                <p class="text-sm font-bold text-slate-900">${fmtSmartINR(a.amount)}</p>
+                ${holdSub}
+                <div class="flex items-center justify-end gap-2.5">
+                  <button type="button" data-edit-asset="${a.id}" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">Edit</button>
+                  <button type="button" data-recover-asset="${a.id}" class="text-[11px] font-semibold text-emerald-600 hover:text-emerald-800">Recover</button>
+                  <button type="button" data-delete-asset="${a.id}" class="text-[11px] text-slate-400 hover:text-rose-600">Delete</button>
+                </div>
               </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
     }
 
     function renderSaleem(m) {
@@ -1656,13 +1988,21 @@
               <p class="text-[11px] font-semibold text-slate-500 uppercase">Items (${(b.items || []).length})</p>
               ${(b.items || []).map(it => {
                 const itProfit = (Number(it.sellPrice) || 0) - (Number(it.landedCost) || 0);
+                const rem = Number(it.remainingQty) || 0;
+                const thr = Number(state.lowStockThreshold ?? 5);
+                const stockBadge = rem === 0
+                  ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Sold Out</span>`
+                  : (rem <= thr ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Low Stock</span>` : '');
                 return `
                   <div class="flex items-center justify-between gap-2 text-xs bg-slate-50/70 rounded-xl px-3 py-2">
                     <div>
-                      <p class="font-bold text-slate-800">${it.name}</p>
+                      <div class="flex items-center gap-1.5">
+                        <p class="font-bold text-slate-800">${it.name}</p>
+                        ${stockBadge}
+                      </div>
                       <p class="text-[11px] text-slate-500">${it.qty} pcs, buy ₹${it.buyPrice}, landed ${fmtINR(it.landedCost, 2)}, sell ₹${it.sellPrice}, <span class="text-emerald-700 font-medium">+${fmtINR(itProfit, 2)}/pc</span></p>
                     </div>
-                    <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 font-bold text-slate-800 shrink-0">${it.remainingQty}/${it.qty}</span>
+                    <span class="px-2 py-1 rounded-lg bg-white border ${rem <= thr ? 'border-amber-300 text-amber-800' : 'border-slate-200 text-slate-800'} font-bold shrink-0">${it.remainingQty}/${it.qty}</span>
                   </div>
                 `;
               }).join('')}
@@ -1721,33 +2061,50 @@
       if (autoLockToggle) autoLockToggle.checked = !(state.security && state.security.autoLock === false);
     }
 
+    function syncAddFabUI(isOpen) {
+      ['btnCenterAdd', 'btnDesktopCenterAdd'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        const icon = btn.querySelector('.add-fab-icon');
+        if (icon) icon.classList.toggle('rotate-45', isOpen);
+      });
+    }
+
     function switchTab(tabName) {
-      currentTab = tabName;
+      const targetTab = tabName === 'sync' ? 'menu' : tabName;
+      currentTab = targetTab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const panel = document.getElementById(`tab-${targetTab}`);
+      if (panel) panel.classList.remove('hidden');
 
       document.querySelectorAll('#desktopNav .nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
+        const active = btn.dataset.tab === targetTab;
         btn.classList.toggle('border-emerald-600', active);
         btn.classList.toggle('text-emerald-600', active);
         btn.classList.toggle('font-semibold', active);
         btn.classList.toggle('border-transparent', !active);
         btn.classList.toggle('text-slate-500', !active);
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
+        const active = btn.dataset.tab === targetTab;
         btn.classList.toggle('text-emerald-600', active);
         btn.classList.toggle('text-slate-500', !active);
+        if (active) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
     }
 
     // Modal helpers
     function closeAllModals() {
-      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal'].forEach(id => {
+      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal', 'assetModal', 'recoverAssetModal', 'expenseModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
+      syncAddFabUI(false);
     }
 
     let kpiActionTab = null;
@@ -1772,6 +2129,7 @@
             <div class="flex justify-between"><span>GST</span><strong>${isStaff ? 'Hidden' : fmtSmartINR(m.gst)}</strong></div>
             <div class="flex justify-between"><span>Delivery</span><strong>${isStaff ? 'Hidden' : fmtSmartINR(m.delivery)}</strong></div>
             <div class="flex justify-between"><span>Additional expenses</span><strong>${isStaff ? 'Hidden' : fmtSmartINR(m.extra)}</strong></div>
+            <div class="flex justify-between"><span>Assets in holding (${(state.assets || []).length})</span><strong>${fmtSmartINR(m.assetsInvested)}</strong></div>
             <div class="flex justify-between pt-1.5 border-t border-slate-200 text-sm"><span>Total Invested</span><strong>${fmtSmartINR(m.totalInvested)}</strong></div>
           </div>
           <div class="space-y-2">
@@ -1845,8 +2203,10 @@
           </div>
           <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 space-y-1.5">
             <div class="flex justify-between"><span>Tracked Item Profit</span><strong class="text-emerald-700">${isStaff ? 'Hidden' : fmtINR(m.trackedProfit, 2)}</strong></div>
+            <div class="flex justify-between"><span>Operating Expenses (OpEx)</span><strong class="text-rose-600">${isStaff ? 'Hidden' : '-' + fmtSmartINR(m.totalExpenses)}</strong></div>
+            <div class="flex justify-between"><span>Net Profit (After OpEx)</span><strong class="text-emerald-800">${isStaff ? 'Hidden' : fmtINR(m.netProfit, 2)}</strong></div>
             <div class="flex justify-between"><span>Est. Value of Remaining Stock</span><strong>${fmtSmartINR(m.estStockValue)}</strong></div>
-            <div class="flex justify-between pt-1 border-t border-emerald-200"><span>Projected Net Surplus (Full Sellout)</span><strong class="text-emerald-800">${isStaff ? 'Hidden' : fmtSmartINR(projectedSurplus)}</strong></div>
+            <div class="flex justify-between pt-1 border-t border-emerald-200"><span>Projected Net Surplus (Full Sellout)</span><strong class="text-emerald-800">${isStaff ? 'Hidden' : fmtSmartINR(projectedSurplus - m.totalExpenses)}</strong></div>
           </div>
         `;
         kpiActionTab = 'activity';
@@ -1888,6 +2248,7 @@
       closeAllModals();
       if (type === 'quick') {
         document.getElementById('quickActionModal').classList.remove('hidden');
+        syncAddFabUI(true);
       } else if (type === 'sale') {
         initSaleModal();
         document.getElementById('saleModal').classList.remove('hidden');
@@ -1897,6 +2258,24 @@
       } else if (type === 'batch') {
         initBatchModal();
         document.getElementById('batchModal').classList.remove('hidden');
+      } else if (type === 'asset') {
+        document.getElementById('assetEditId').value = '';
+        document.getElementById('assetModalTitle').textContent = 'Add Asset in Holding';
+        document.getElementById('assetSubmitBtn').textContent = 'Save Asset & Update Investment';
+        document.getElementById('assetName').value = '';
+        document.getElementById('assetCategory').value = 'Shop Fixtures & Racks';
+        document.getElementById('assetDate').value = DEFAULT_TODAY;
+        document.getElementById('assetAmount').value = '';
+        document.getElementById('assetHoldingValue').value = '';
+        document.getElementById('assetNotes').value = '';
+        document.getElementById('assetModal').classList.remove('hidden');
+      } else if (type === 'expense') {
+        document.getElementById('expenseTitle').value = '';
+        document.getElementById('expenseDate').value = DEFAULT_TODAY;
+        document.getElementById('expenseAmount').value = '';
+        document.getElementById('expenseMode').value = 'Cash';
+        document.getElementById('expenseNotes').value = '';
+        document.getElementById('expenseModal').classList.remove('hidden');
       } else if (type === 'dayclose') {
         initDayCloseModal();
         document.getElementById('dayCloseModal').classList.remove('hidden');
@@ -2876,6 +3255,157 @@
       showToast(`${name} added to inventory`);
     });
 
+    document.getElementById('assetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('assetEditId').value;
+      const name = document.getElementById('assetName').value.trim();
+      const category = document.getElementById('assetCategory').value;
+      const date = document.getElementById('assetDate').value || DEFAULT_TODAY;
+      const amount = Math.max(0, Number(document.getElementById('assetAmount').value) || 0);
+      const holdingRaw = document.getElementById('assetHoldingValue').value;
+      const currentValue = holdingRaw === '' ? amount : Math.max(0, Number(holdingRaw) || 0);
+      const notes = document.getElementById('assetNotes').value.trim();
+      if (!name || amount <= 0) return;
+
+      if (!Array.isArray(state.assets)) state.assets = [];
+      if (editId) {
+        const idx = state.assets.findIndex(a => a.id === editId);
+        if (idx !== -1) {
+          state.assets[idx] = { ...state.assets[idx], name, category, date, amount, currentValue, notes };
+        }
+        saveState();
+        renderAll();
+        closeAllModals();
+        showToast(`Updated asset: ${name}`);
+      } else {
+        state.assets.unshift({
+          id: 'asset-' + Date.now(),
+          name, category, date, amount, currentValue, notes
+        });
+        saveState();
+        renderAll();
+        closeAllModals();
+        showToast(`Added ${name} (${fmtSmartINR(amount)}) to Assets & Investment`);
+      }
+    });
+
+    function openRecoverAssetModal(assetId) {
+      const asset = (state.assets || []).find(a => a.id === assetId);
+      if (!asset) return;
+      const holdVal = asset.currentValue !== undefined ? (Number(asset.currentValue) || 0) : (Number(asset.amount) || 0);
+      closeAllModals();
+      document.getElementById('recoverAssetId').value = asset.id;
+      document.getElementById('recoverAssetSub').textContent = `${asset.name} • Holding value: ${fmtSmartINR(holdVal)}`;
+      document.getElementById('recoverAssetAmount').value = holdVal;
+      document.getElementById('recoverAssetMode').value = 'Cash';
+      document.getElementById('recoverPartialBox').classList.add('hidden');
+      document.getElementById('recoverAssetModal').classList.remove('hidden');
+    }
+
+    document.getElementById('recoverAssetAmount').addEventListener('input', () => {
+      const id = document.getElementById('recoverAssetId').value;
+      const asset = (state.assets || []).find(a => a.id === id);
+      if (!asset) return;
+      const holdVal = asset.currentValue !== undefined ? (Number(asset.currentValue) || 0) : (Number(asset.amount) || 0);
+      const val = Number(document.getElementById('recoverAssetAmount').value) || 0;
+      document.getElementById('recoverPartialBox').classList.toggle('hidden', val <= 0 || val >= holdVal);
+    });
+
+    document.getElementById('recoverAssetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('recoverAssetId').value;
+      const asset = (state.assets || []).find(a => a.id === id);
+      if (!asset) return;
+      const holdVal = asset.currentValue !== undefined ? (Number(asset.currentValue) || 0) : (Number(asset.amount) || 0);
+      const val = Math.max(0, Number(document.getElementById('recoverAssetAmount').value) || 0);
+      const mode = document.getElementById('recoverAssetMode').value || 'Cash';
+      if (val <= 0) return;
+
+      const remainderModeEl = document.querySelector('input[name="recoverRemainderMode"]:checked');
+      const keepRemaining = val < holdVal && remainderModeEl && remainderModeEl.value === 'keep';
+
+      if (keepRemaining) {
+        asset.currentValue = Math.max(0, holdVal - val);
+      } else {
+        state.assets = state.assets.filter(a => a.id !== id);
+      }
+
+      state.entries.unshift({
+        id: 'ent-' + Date.now(),
+        date: DEFAULT_TODAY,
+        title: keepRemaining ? `Partial Asset Recovery (${asset.name})` : `Asset Recovered (${asset.name})`,
+        note: keepRemaining ? `Partial recovery; ${fmtSmartINR(asset.currentValue)} left in holding` : 'Asset sold / deposit returned',
+        paymentMode: mode,
+        amount: val,
+        paidToOwner: true,
+        fromSale: false,
+        saleemSoldAmount: 0,
+        batchId: null, batchName: null, itemId: null, itemName: null,
+        pieces: 0, unitPrice: 0, profit: 0
+      });
+      saveState();
+      renderAll();
+      closeAllModals();
+      showToast(`Recovered ${fmtSmartINR(val)} into Returns`);
+    });
+
+    document.getElementById('assetsList').addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-edit-asset]');
+      if (editBtn) {
+        const asset = (state.assets || []).find(a => a.id === editBtn.dataset.editAsset);
+        if (!asset) return;
+        closeAllModals();
+        document.getElementById('assetEditId').value = asset.id;
+        document.getElementById('assetModalTitle').textContent = 'Edit Asset in Holding';
+        document.getElementById('assetSubmitBtn').textContent = 'Save Asset Changes';
+        document.getElementById('assetName').value = asset.name || '';
+        document.getElementById('assetCategory').value = asset.category || 'Shop Fixtures & Racks';
+        document.getElementById('assetDate').value = asset.date || DEFAULT_TODAY;
+        document.getElementById('assetAmount').value = asset.amount || '';
+        document.getElementById('assetHoldingValue').value = asset.currentValue !== undefined ? asset.currentValue : (asset.amount || '');
+        document.getElementById('assetNotes').value = asset.notes || '';
+        document.getElementById('assetModal').classList.remove('hidden');
+        return;
+      }
+      const recBtn = e.target.closest('[data-recover-asset]');
+      if (recBtn) {
+        openRecoverAssetModal(recBtn.dataset.recoverAsset);
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-asset]');
+      if (delBtn) {
+        const id = delBtn.dataset.deleteAsset;
+        askConfirm('Delete Asset?', 'Remove this asset from holding and Total Investment?', () => {
+          state.assets = (state.assets || []).filter(a => a.id !== id);
+          saveState();
+          renderAll();
+          showToast('Asset removed');
+        });
+      }
+    });
+
+
+    document.getElementById('expenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('expenseTitle').value.trim();
+      const category = document.getElementById('expenseCategory').value;
+      const date = document.getElementById('expenseDate').value || DEFAULT_TODAY;
+      const amount = Math.max(0, Number(document.getElementById('expenseAmount').value) || 0);
+      const paymentMode = document.getElementById('expenseMode').value;
+      const notes = document.getElementById('expenseNotes').value.trim();
+      if (!title || amount <= 0) return;
+
+      if (!Array.isArray(state.expenses)) state.expenses = [];
+      state.expenses.unshift({
+        id: 'exp-' + Date.now(),
+        title, category, date, amount, paymentMode, notes
+      });
+      saveState();
+      renderAll();
+      closeAllModals();
+      showToast(`Saved OpEx: ${title} (-${fmtSmartINR(amount)})`);
+    });
+
     // DAILY WHATSAPP REPORT
     function initReportModal() {
       const input = document.getElementById('reportDateInput');
@@ -2886,24 +3416,47 @@
     function updateReportText() {
       const date = document.getElementById('reportDateInput').value || DEFAULT_TODAY;
       const m = computeMetrics();
+      const pName = (state.partnerName || 'Saleem').trim() || 'Saleem';
       const dayEntries = state.entries.filter(e => e.date === date);
+      const dayExpenses = (state.expenses || []).filter(x => x.date === date);
+      const dayAssets = (state.assets || []).filter(a => a.date === date);
+
+      const dayOwnerAmt = dayEntries.reduce((s, e) => s + (e.paidToOwner ? (Number(e.amount) || 0) : 0), 0);
+      const dayPartnerAmt = dayEntries.reduce((s, e) => s + (!e.paidToOwner ? ((Number(e.amount) || 0) + (Number(e.saleemSoldAmount) || 0)) : 0), 0);
       const daySales = dayEntries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const dayProfit = dayEntries.reduce((s, e) => s + (Number(e.profit) || 0), 0);
       const dayPcs = dayEntries.reduce((s, e) => s + (Number(e.pieces) || 0), 0);
+      const dayOpex = dayExpenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+      const dayAssetAmt = dayAssets.reduce((s, a) => s + (Number(a.amount) || 0), 0);
+      const dayDcCount = dayEntries.filter(e => e.fromDayClose || (e.title && e.title.startsWith('Day Close'))).length;
 
-      const text = [
+      const thr = Number(state.lowStockThreshold ?? 5);
+      const lowItems = getAllAvailableItems().filter(it => (Number(it.remainingQty) || 0) <= thr);
+
+      const lines = [
         `*LIBAAS Daily Business Report (${date})*`,
         ``,
         `Today's Collection: ${fmtSmartINR(daySales)} (${dayPcs} pcs)`,
-        `Today's Tracked Profit: ${fmtINR(dayProfit, 2)}`,
+        `Split: Owner ${fmtSmartINR(dayOwnerAmt)} • ${pName} ${fmtSmartINR(dayPartnerAmt)}`
+      ];
+      if (dayDcCount > 0) lines.push(`Day Close Entries: ${dayDcCount} item lines tallied`);
+      lines.push(`Today's Tracked Profit: ${fmtINR(dayProfit, 2)}`);
+      if (dayOpex > 0) lines.push(`Today's OpEx: -${fmtSmartINR(dayOpex)} (Net: ${fmtINR(dayProfit - dayOpex, 2)})`);
+      if (dayAssetAmt > 0) lines.push(`New Assets Added: ${fmtSmartINR(dayAssetAmt)}`);
+      lines.push(
         ``,
         `--- Overall Summary ---`,
-        `Total Invested: ${fmtSmartINR(m.totalInvested)}`,
+        `Total Invested: ${fmtSmartINR(m.totalInvested)}${m.assetsInvested > 0 ? ` (Stock ${fmtSmartINR(m.stockInvested)} + Assets ${fmtSmartINR(m.assetsInvested)})` : ''}`,
         `Total Returns: ${fmtSmartINR(m.totalReturns)} (${m.recoveryPct.toFixed(1)}%)`,
         `To Recover: ${fmtSmartINR(m.toRecover)}`,
+        `Net Profit (After OpEx): ${fmtINR(m.netProfit, 2)}`,
         `Stock Left: ${m.stockLeft} pcs (Est. ${fmtSmartINR(m.estStockValue)})`,
-        `Saleem Balance: ${m.saleemNet >= 0 ? fmtSmartINR(m.saleemNet) + ' advance' : fmtSmartINR(Math.abs(m.saleemNet)) + ' due'}`
-      ].join('\n');
+        `${pName} Balance: ${m.saleemNet >= 0 ? fmtSmartINR(m.saleemNet) + ' advance' : fmtSmartINR(Math.abs(m.saleemNet)) + ' due'}`
+      );
+      if (lowItems.length > 0) {
+        lines.push(`Low Stock (≤${thr} pcs): ${lowItems.map(it => `${it.name} (${it.remainingQty})`).join(', ')}`);
+      }
+      const text = lines.join('\n');
 
       document.getElementById('reportTextArea').value = text;
       const num = (state.whatsappNumber || '').replace(/\D/g, '');
@@ -3019,8 +3572,15 @@
           lines.push(['STOCK', b.date, `"${b.name}"`, `"${it.name}"`, it.qty, it.remainingQty, it.buyPrice, it.landedCost, it.sellPrice, (it.sellPrice - it.landedCost).toFixed(2), b.category].join(','));
         });
       });
+      const csvQ = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      (state.assets || []).forEach(a => {
+        lines.push(['ASSET', a.date || '', csvQ(a.name), csvQ(a.category || 'Asset'), 1, '', a.amount || 0, a.currentValue ?? a.amount ?? 0, a.amount || 0, 0, csvQ(a.notes || '')].join(','));
+      });
+      (state.expenses || []).forEach(x => {
+        lines.push(['EXPENSE', x.date || '', csvQ(x.title), csvQ(x.category || 'OpEx'), 1, '', x.amount || 0, '', -(Number(x.amount) || 0), -(Number(x.amount) || 0), csvQ(x.paymentMode || 'Cash')].join(','));
+      });
       state.entries.forEach(e => {
-        lines.push(['RETURN', e.date, `"${e.title}"`, `"${e.itemName || ''}"`, e.pieces || '', '', e.unitPrice || '', '', e.amount, e.profit || 0, `"${e.paymentMode}"`].join(','));
+        lines.push(['RETURN', e.date, csvQ(e.title), csvQ(e.itemName || ''), e.pieces || '', '', e.unitPrice || '', '', e.amount, e.profit || 0, csvQ(e.paymentMode)].join(','));
       });
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -3081,6 +3641,7 @@
     document.querySelectorAll('[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    document.getElementById('lowStockAlertBanner').addEventListener('click', () => switchTab('inventory'));
     document.getElementById('btnJumpSaleem').addEventListener('click', () => switchTab('saleem'));
     document.querySelectorAll('[data-kpi-detail]').forEach(btn => {
       btn.addEventListener('click', () => openKpiDetail(btn.dataset.kpiDetail));
@@ -3090,8 +3651,23 @@
       closeAllModals();
       if (target) switchTab(target);
     });
+    function toggleQuickAddSheet() {
+      const modal = document.getElementById('quickActionModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        closeAllModals();
+      } else {
+        openModal('quick');
+      }
+    }
     document.getElementById('btnFloatingNewSale').addEventListener('click', () => openModal('sale'));
-    document.getElementById('btnQuickAddHeader').addEventListener('click', () => openModal('quick'));
+    document.getElementById('btnCenterAdd').addEventListener('click', toggleQuickAddSheet);
+    document.getElementById('btnDesktopCenterAdd').addEventListener('click', toggleQuickAddSheet);
+    document.getElementById('btnSyncStatusJump').addEventListener('click', () => {
+      switchTab('menu');
+      const sec = document.getElementById('menuSyncSection');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('btnMenuPartner').addEventListener('click', () => switchTab('saleem'));
     document.getElementById('btnOpenReport').addEventListener('click', () => openModal('report'));
     document.querySelectorAll('[data-open-modal]').forEach(btn => {
       btn.addEventListener('click', () => openModal(btn.dataset.openModal));
@@ -3192,6 +3768,17 @@
     });
 
     document.getElementById('activityList').addEventListener('click', e => {
+      const delExpBtn = e.target.closest('[data-delete-expense]');
+      if (delExpBtn) {
+        const expId = delExpBtn.dataset.deleteExpense;
+        askConfirm('Delete Operating Expense?', 'Remove this OpEx entry and restore Net Profit?', () => {
+          state.expenses = (state.expenses || []).filter(x => x.id !== expId);
+          saveState();
+          renderAll();
+          showToast('Operating expense deleted');
+        });
+        return;
+      }
       const editBtn = e.target.closest('[data-edit-entry]');
       if (editBtn) {
         openEditEntryModal(editBtn.dataset.editEntry);
@@ -3329,7 +3916,7 @@
       if (state.security && state.security.pinHash) {
         lockApp();
       } else {
-        switchTab('sync');
+        switchTab('menu');
         const inp = document.getElementById('newPinInput');
         if (inp) inp.focus();
         showToast('Set a 4–6 digit PIN below');
