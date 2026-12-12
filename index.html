@@ -260,8 +260,13 @@
         </div>
       </div>
 
+      <div id="partnerCardsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-800 mb-3">Daily Account</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-800">Daily Account</h3>
+          <div id="partnerFilterPills" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        </div>
         <div id="saleemDailyList" class="divide-y divide-slate-100"></div>
       </div>
     </section>
@@ -350,6 +355,16 @@
             <button type="button" id="btnSaveOwnerEmails" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save</button>
           </div>
           <p class="text-[11px] text-slate-400">Any other signed-in account is automatically locked to Partner/Staff Mode.</p>
+          <div class="pt-3 mt-2 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">Staff Members &amp; Permissions</h4>
+                <p class="text-[11px] text-slate-500">Creates Firebase login &amp; enforces role permissions</p>
+              </div>
+              <button type="button" id="btnOpenAddStaff" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">+ Add Staff</button>
+            </div>
+            <div id="staffList" class="space-y-2"></div>
+          </div>
         </div>
       </div>
 
@@ -407,31 +422,7 @@
       </div>
 
       <!-- Partner & Role Settings -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-            <i data-lucide="users" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h3 class="text-sm font-bold text-slate-800">Partner &amp; Role Settings</h3>
-            <p class="text-xs text-slate-500">Customize sales partner name &amp; display mode</p>
-          </div>
-        </div>
-        <div>
-          <label for="partnerNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Active Sales Partner Name</label>
-          <div class="flex gap-2">
-            <input id="partnerNameInput" type="text" placeholder="e.g. Saleem, Field Partner" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button type="button" id="btnSavePartnerName" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Save</button>
-          </div>
-        </div>
-        <div>
-          <label for="roleModeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Access Role Mode</label>
-          <select id="roleModeSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
-            <option value="owner">Super Admin / Owner (Full Access &amp; Margins)</option>
-            <option value="staff">Staff Mode (POS &amp; Returns Only — Hides Cost/Profit)</option>
-          </select>
-        </div>
-      </div>
+
 
 
     </section>
@@ -562,6 +553,11 @@
             <button type="button" id="btnToggleSaleNote" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">+ Note</button>
           </div>
 
+          <div id="salePartnerRow" class="hidden flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
+            <label for="salePartnerSelect" class="text-[11px] font-semibold text-slate-600 shrink-0">Partner:</label>
+            <select id="salePartnerSelect" class="flex-1 text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"></select>
+          </div>
+
           <input id="saleNote" type="text" placeholder="Customer or note (e.g. Imtiyaz)" class="hidden w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
           <p id="posLossWarning" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-center"></p>
@@ -627,15 +623,20 @@
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Collected By</label>
             <select id="retSourceType" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
-              <option value="saleem">Handed over by Saleem</option>
+              <option value="saleem">Handed over by Partner</option>
               <option value="owner">Paid directly to owner</option>
             </select>
           </div>
         </div>
 
+        <div id="retPartnerRow">
+          <label for="retPartnerSelect" class="block text-xs font-semibold text-slate-700 mb-1">Select Partner</label>
+          <select id="retPartnerSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"></select>
+        </div>
+
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Description / Note</label>
-          <input id="retNote" type="text" placeholder="e.g. Cash By Saleem, Phonepe by Saleem" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          <input id="retNote" type="text" placeholder="e.g. Cash handover, PhonePe by partner" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm">Save Daily Return</button>
@@ -824,6 +825,10 @@
             </select>
           </div>
         </div>
+        <div id="editEntryPartnerRow" class="hidden">
+          <label for="editEntryPartnerSelect" class="block text-xs font-semibold text-slate-700 mb-1">Partner</label>
+          <select id="editEntryPartnerSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"></select>
+        </div>
         <div id="editEntryPiecesRow" class="hidden">
           <label id="editEntryItemLabel" class="block text-xs font-semibold text-slate-700 mb-1">Pieces Sold</label>
           <input id="editEntryPieces" type="number" min="0" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
@@ -887,10 +892,16 @@
               <input id="dayClosePartnerAmt" type="number" min="0" step="any" value="0" placeholder="0" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-violet-500" />
             </div>
           </div>
-          <label id="dcPartnerHandedRow" class="hidden flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 cursor-pointer">
-            <span class="text-[11px] font-medium text-slate-700"><span class="partner-name-text">Partner</span>'s share already handed over to owner?</span>
-            <input id="dcPartnerHanded" type="checkbox" class="w-4 h-4 accent-violet-600 rounded" />
-          </label>
+          <div id="dcPartnerOptions" class="hidden space-y-2">
+            <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
+              <label for="dayClosePartnerSelect" class="text-[11px] font-semibold text-slate-600 shrink-0">Partner:</label>
+              <select id="dayClosePartnerSelect" class="flex-1 text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"></select>
+            </div>
+            <label id="dcPartnerHandedRow" class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 cursor-pointer">
+              <span class="text-[11px] font-medium text-slate-700"><span class="partner-name-text">Partner</span>'s share already handed over to owner?</span>
+              <input id="dcPartnerHanded" type="checkbox" class="w-4 h-4 accent-violet-600 rounded" />
+            </label>
+          </div>
 
           <input id="dayCloseNote" type="text" placeholder="Note (e.g. End of day closing)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500" />
 
@@ -1059,6 +1070,80 @@
     </div>
   </div>
 
+
+  <!-- ADD / EDIT STAFF MEMBER MODAL -->
+  <div id="staffModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="staffModalTitle" class="text-base font-bold text-slate-900">Add Staff Member</h3>
+          <p class="text-[11px] text-slate-500">Creates Firebase user &amp; assigns permissions directly</p>
+        </div>
+        <button type="button" aria-label="Close Staff Modal" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="staffForm" class="p-4 space-y-3 overflow-y-auto">
+        <input type="hidden" id="staffEditUid" value="" />
+        <div>
+          <label for="staffName" class="block text-xs font-semibold text-slate-700 mb-1">Staff Name *</label>
+          <input id="staffName" type="text" required placeholder="e.g. Saleem, Ayesha" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="staffEmail" class="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
+            <input id="staffEmail" type="email" required placeholder="staff@libaaspoint.com" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+          <div id="staffPasswordWrap">
+            <label for="staffPassword" class="block text-xs font-semibold text-slate-700 mb-1">Password (min 6 chars) *</label>
+            <input id="staffPassword" type="password" minlength="6" placeholder="Temporary password" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label for="staffRolePreset" class="block text-xs font-semibold text-slate-700 mb-1">Role Preset</label>
+          <select id="staffRolePreset" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white">
+            <option value="sales">Sales Staff (POS &amp; Day Close)</option>
+            <option value="partner">Partner (POS, Day Close &amp; Handovers)</option>
+            <option value="manager">Store Manager (Stock, OpEx &amp; Edit)</option>
+          </select>
+        </div>
+        <div class="bg-slate-50 rounded-2xl p-3 space-y-2 border border-slate-200/80">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Authorities &amp; Permissions</p>
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>Record Sales (POS)</span>
+            <input id="permSale" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>Day Close (Stock Tally)</span>
+            <input id="permDayClose" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>Add Returns / Handovers</span>
+            <input id="permReturn" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>Add Operating Expenses (OpEx)</span>
+            <input id="permExpense" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>Manage Stock Batches &amp; Assets</span>
+            <input id="permManageStock" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>Edit / Delete Ledger Entries</span>
+            <input id="permEditDelete" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>View Buy Costs &amp; Profit Margins</span>
+            <input id="permViewMargins" type="checkbox" class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+        </div>
+        <p id="staffFormErr" class="hidden text-xs text-rose-600 font-medium"></p>
+        <button id="staffSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm">Create Firebase User &amp; Save</button>
+      </form>
+    </div>
+  </div>
+
   <!-- FIREBASE SIGN-IN OVERLAY -->
   <div id="authOverlay" class="fixed inset-0 z-[60] hidden bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4">
@@ -1138,6 +1223,7 @@
         whatsappNumber: '',
         cloudUrl: DEFAULT_CLOUD_URL,
         ownerEmail: '',
+        staffMembers: [],
         lastUpdated: '2026-12-11T12:41:00+05:30',
         assets: [],
         expenses: [],
@@ -1571,6 +1657,66 @@
       }
     });
 
+    let selectedPartnerFilter = 'all';
+
+    function getActivePartners() {
+      return (state.staffMembers || []).filter(s => s.role === 'partner' && s.active !== false);
+    }
+
+    function getDefaultPartnerLabel() {
+      const partners = getActivePartners();
+      if (partners.length === 0) return 'TBD';
+      if (partners.length === 1) return partners[0].name;
+      return `${partners.length} Partners`;
+    }
+
+    function getCurrentStaffRecord() {
+      const userEmail = currentAuthUser && currentAuthUser.email ? currentAuthUser.email.toLowerCase() : '';
+      const userUid = currentAuthUser ? currentAuthUser.uid : '';
+      return (state.staffMembers || []).find(s => (userUid && s.uid === userUid) || (userEmail && (s.email || '').toLowerCase() === userEmail)) || null;
+    }
+
+    function populatePartnerSelect(selectEl, preferredId) {
+      if (!selectEl) return;
+      const partners = getActivePartners();
+      if (partners.length === 0) {
+        selectEl.innerHTML = `<option value="">TBD — Add Partner in Menu → Staff</option>`;
+        selectEl.value = '';
+        return;
+      }
+      selectEl.innerHTML = partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+      const currentStaff = getCurrentStaffRecord();
+      const targetId = preferredId || (currentStaff && currentStaff.role === 'partner' && currentStaff.active !== false ? currentStaff.id : partners[0].id);
+      if (partners.some(p => p.id === targetId)) {
+        selectEl.value = targetId;
+      } else {
+        selectEl.value = partners[0].id;
+      }
+    }
+
+    function resolvePartnerSelectValue(selectEl) {
+      const partners = getActivePartners();
+      const val = selectEl ? selectEl.value : '';
+      const found = partners.find(p => p.id === val);
+      if (found) return { partnerId: found.id, partnerName: found.name };
+      if (partners.length === 1) return { partnerId: partners[0].id, partnerName: partners[0].name };
+      return { partnerId: null, partnerName: 'TBD' };
+    }
+
+    function resolveEntryPartner(e) {
+      if (e.partnerId) {
+        const s = (state.staffMembers || []).find(x => x.id === e.partnerId || x.uid === e.partnerId);
+        if (s) return { id: s.id, name: s.name };
+        return { id: e.partnerId, name: e.partnerName || 'TBD' };
+      }
+      if (e.partnerName && e.partnerName !== 'TBD') {
+        const byName = (state.staffMembers || []).find(x => (x.name || '').toLowerCase() === e.partnerName.toLowerCase());
+        if (byName) return { id: byName.id, name: byName.name };
+        return { id: 'name:' + e.partnerName.toLowerCase(), name: e.partnerName };
+      }
+      return { id: 'unassigned', name: 'TBD' };
+    }
+
     function computeMetrics() {
       let totalInvested = 0;
       let totalQty = 0;
@@ -1612,6 +1758,11 @@
       let paidToOwner = 0;
       let handedOverBySaleem = 0;
       let soldWithSaleem = 0;
+      const partnerMap = {};
+
+      getActivePartners().forEach(p => {
+        partnerMap[p.id] = { id: p.id, name: p.name, sold: 0, handed: 0, net: 0, active: true };
+      });
 
       state.entries.forEach(e => {
         const amt = Number(e.amount) || 0;
@@ -1625,8 +1776,21 @@
           }
         }
         soldWithSaleem += soldAmt;
+        if (!e.paidToOwner && (amt > 0 || soldAmt > 0)) {
+          const pInfo = resolveEntryPartner(e);
+          if (!partnerMap[pInfo.id]) {
+            partnerMap[pInfo.id] = { id: pInfo.id, name: pInfo.name, sold: 0, handed: 0, net: 0, active: false };
+          }
+          partnerMap[pInfo.id].handed += amt;
+          partnerMap[pInfo.id].sold += soldAmt;
+        }
         trackedProfit += Number(e.profit) || 0;
       });
+
+      const partnerBalances = Object.values(partnerMap).map(p => ({
+        ...p,
+        net: p.handed - p.sold
+      }));
 
       const toRecover = Math.max(0, totalInvested - totalReturns);
       const recoveryPct = totalInvested > 0 ? Math.min(100, (totalReturns / totalInvested) * 100) : 0;
@@ -1644,7 +1808,7 @@
         totalInvested, stockInvested, assetsInvested, assetsHoldingValue, totalExpenses, netProfit,
         totalQty, stockLeft, estStockValue, baseCost, gst, delivery, extra, fullSelloutProfit,
         totalReturns, trackedProfit, paidToOwner, handedOverBySaleem, soldWithSaleem, saleemNet,
-        toRecover, recoveryPct, avgCost: avgStockCost
+        partnerBalances, toRecover, recoveryPct, avgCost: avgStockCost
       };
     }
 
@@ -1693,7 +1857,16 @@
         ? `${fmtSmartINR(m.saleemNet)} advance`
         : `${fmtSmartINR(Math.abs(m.saleemNet))} pending`;
       document.getElementById('overviewSaleemBadge').textContent = saleemText;
-      document.getElementById('overviewSaleemSub').textContent = `Sold ${fmtSmartINR(m.soldWithSaleem)} • Handed over ${fmtSmartINR(m.handedOverBySaleem)} • Tap for daily account`;
+      const activePartners = getActivePartners();
+      if (activePartners.length > 1 && m.partnerBalances.length > 0) {
+        const summaryChips = m.partnerBalances
+          .filter(p => p.active || p.sold > 0 || p.handed > 0)
+          .map(p => `${p.name}: ${p.net >= 0 ? fmtSmartINR(p.net) + ' adv' : fmtSmartINR(Math.abs(p.net)) + ' due'}`)
+          .join(' • ');
+        document.getElementById('overviewSaleemSub').textContent = summaryChips || `Sold ${fmtSmartINR(m.soldWithSaleem)} • Handed over ${fmtSmartINR(m.handedOverBySaleem)}`;
+      } else {
+        document.getElementById('overviewSaleemSub').textContent = `Sold ${fmtSmartINR(m.soldWithSaleem)} • Handed over ${fmtSmartINR(m.handedOverBySaleem)} • Tap for daily account`;
+      }
 
       // Investment Breakdown list
       const invItems = [
@@ -1869,7 +2042,7 @@
           const dcBadge = isDcEntry
             ? `<span class="px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 text-[10px] font-semibold">Day Close</span>`
             : '';
-          const pLabel = (state.partnerName || 'Saleem').trim() || 'Saleem';
+          const pLabel = resolveEntryPartner(e).name;
           const badge = e.paidToOwner
             ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-semibold">Paid to owner</span>${dcBadge}`
             : (e.saleemSoldAmount > 0 && e.amount === 0
@@ -1953,10 +2126,59 @@
         ? `${fmtSmartINR(m.saleemNet)} advance`
         : `${fmtSmartINR(Math.abs(m.saleemNet))} pending`;
 
-      // Daily breakdown
+      const balances = m.partnerBalances || [];
+      const cardsGrid = document.getElementById('partnerCardsGrid');
+      const filterPills = document.getElementById('partnerFilterPills');
+
+      if (selectedPartnerFilter !== 'all' && !balances.some(b => b.id === selectedPartnerFilter)) {
+        selectedPartnerFilter = 'all';
+      }
+
+      if (cardsGrid) {
+        if (balances.length > 0 && (getActivePartners().length > 0 || balances.length > 1)) {
+          cardsGrid.classList.remove('hidden');
+          cardsGrid.innerHTML = balances.map(p => {
+            const balLabel = p.net >= 0 ? `${fmtSmartINR(p.net)} advance` : `${fmtSmartINR(Math.abs(p.net))} due`;
+            const balCls = p.net >= 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700';
+            const handoverBtn = p.active
+              ? `<button type="button" data-handover-partner="${p.id}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">+ Handover</button>`
+              : `<span class="text-[10px] font-medium text-slate-400">Legacy / Unassigned</span>`;
+            return `
+              <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-sm font-bold text-slate-900 truncate">${p.name}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${balCls}">${balLabel}</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-slate-500">
+                  <span>Sold ${fmtSmartINR(p.sold)} • Handed ${fmtSmartINR(p.handed)}</span>
+                  ${handoverBtn}
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          cardsGrid.classList.add('hidden');
+        }
+      }
+
+      if (filterPills) {
+        if (balances.length > 1) {
+          filterPills.classList.remove('hidden');
+          const pills = [{ id: 'all', name: 'All' }, ...balances.map(b => ({ id: b.id, name: b.name }))];
+          filterPills.innerHTML = pills.map(p => {
+            const active = selectedPartnerFilter === p.id;
+            return `<button type="button" data-partner-filter="${p.id}" class="px-2.5 py-1 rounded-full text-[11px] font-semibold shrink-0 transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${p.name}</button>`;
+          }).join('');
+        } else {
+          filterPills.classList.add('hidden');
+        }
+      }
+
+      // Daily breakdown (filtered by selectedPartnerFilter if applicable)
       const daily = {};
       state.entries.forEach(e => {
         if (e.paidToOwner) return;
+        if (selectedPartnerFilter !== 'all' && resolveEntryPartner(e).id !== selectedPartnerFilter) return;
         if (!daily[e.date]) daily[e.date] = { sold: 0, handed: 0 };
         daily[e.date].sold += Number(e.saleemSoldAmount) || 0;
         daily[e.date].handed += Number(e.amount) || 0;
@@ -1981,7 +2203,7 @@
             </span>
           </div>
         `).join('')
-        : '<p class="text-xs text-slate-500 py-2">No Saleem entries yet.</p>';
+        : '<p class="text-xs text-slate-500 py-2">No partner entries yet.</p>';
     }
 
     function renderInventory() {
@@ -2068,35 +2290,35 @@
     }
 
     function applyPartnerAndRoleUI() {
-      const pName = (state.partnerName || 'Saleem').trim() || 'Saleem';
+      const partners = getActivePartners();
+      const pName = getDefaultPartnerLabel();
       const ovTitle = document.getElementById('overviewPartnerTitle');
-      if (ovTitle) ovTitle.textContent = `${pName} • Partner Account`;
+      if (ovTitle) ovTitle.textContent = partners.length > 1 ? `Partner Accounts (${partners.length})` : `${pName} • Partner Account`;
       const tabHead = document.getElementById('partnerTabHeading');
-      if (tabHead) tabHead.textContent = `${pName} • Partner Account`;
+      if (tabHead) tabHead.textContent = partners.length > 1 ? `Partner Accounts (${partners.length})` : `${pName} • Partner Account`;
       const withLbl = document.getElementById('partnerWithLabel');
-      if (withLbl) withLbl.textContent = `Sold, money with ${pName}`;
-      document.querySelectorAll('.partner-name-text').forEach(el => { el.textContent = pName; });
-
-      const pInput = document.getElementById('partnerNameInput');
-      if (pInput) pInput.value = pName;
-      const roleSel = document.getElementById('roleModeSelect');
-      const role = state.roleMode || 'owner';
-      if (roleSel) roleSel.value = role;
+      if (withLbl) withLbl.textContent = partners.length > 1 ? 'Sold, money with Partners' : `Sold, money with ${pName}`;
+      const pillLabel = partners.length === 1 ? partners[0].name : (partners.length > 1 ? 'Partner' : 'TBD');
+      document.querySelectorAll('.partner-name-text').forEach(el => { el.textContent = pillLabel; });
 
       const ownerList = (state.ownerEmail || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
       const userEmail = currentAuthUser && currentAuthUser.email ? currentAuthUser.email.toLowerCase() : '';
-      const lockedToPartner = Boolean(userEmail && ownerList.length > 0 && !ownerList.includes(userEmail));
-      const effectiveStaff = lockedToPartner || role === 'staff';
-
-      if (roleSel) {
-        roleSel.disabled = lockedToPartner;
-        if (lockedToPartner) roleSel.value = 'staff';
-      }
+      const userUid = currentAuthUser ? currentAuthUser.uid : '';
+      const staffRecord = (state.staffMembers || []).find(s => (userUid && s.uid === userUid) || (userEmail && (s.email || '').toLowerCase() === userEmail));
+      const isOwnerAccount = !userEmail || (ownerList.length > 0 ? ownerList.includes(userEmail) : !staffRecord);
+      const lockedToPartner = Boolean(currentAuthUser && !isOwnerAccount);
+      const perms = staffRecord && staffRecord.permissions ? staffRecord.permissions : {};
+      const canViewMargins = isOwnerAccount ? true : Boolean(perms.canViewMargins);
+      const canEditDelete = isOwnerAccount ? true : Boolean(perms.canEditDelete);
+      const canReturn = isOwnerAccount ? true : Boolean(perms.canReturn);
+      const canExpense = isOwnerAccount ? true : Boolean(perms.canExpense);
+      const canManageStock = isOwnerAccount ? true : Boolean(perms.canManageStock);
+      const canDayClose = isOwnerAccount ? true : (perms.canDayClose !== false);
 
       const profitEl = document.getElementById('kpiTrackedProfit');
-      if (profitEl) profitEl.classList.toggle('hidden', effectiveStaff);
+      if (profitEl) profitEl.classList.toggle('hidden', !canViewMargins);
       const avgCostEl = document.getElementById('kpiAvgCost');
-      if (avgCostEl) avgCostEl.classList.toggle('hidden', effectiveStaff);
+      if (avgCostEl) avgCostEl.classList.toggle('hidden', !canViewMargins);
 
       const authEmailEl = document.getElementById('authAccountEmail');
       const authRoleBadge = document.getElementById('authRoleBadge');
@@ -2105,7 +2327,9 @@
       const ownerInp = document.getElementById('ownerEmailsInput');
       if (ownerInp) ownerInp.value = state.ownerEmail || '';
       if (authEmailEl) {
-        authEmailEl.textContent = currentAuthUser ? (currentAuthUser.email || 'Signed in') : (isOfflinePreview ? 'Offline Preview Mode' : 'Not signed in');
+        authEmailEl.textContent = currentAuthUser
+          ? (staffRecord ? `${staffRecord.name} (${currentAuthUser.email})` : (currentAuthUser.email || 'Signed in'))
+          : (isOfflinePreview ? 'Offline Preview Mode' : 'Not signed in');
       }
       const authUidEl = document.getElementById('authAccountUid');
       if (authUidEl) {
@@ -2117,18 +2341,62 @@
         }
       }
       if (authRoleBadge) {
-        authRoleBadge.textContent = effectiveStaff ? 'Partner / Staff' : 'Owner';
-        authRoleBadge.className = effectiveStaff
-          ? 'px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold'
+        authRoleBadge.textContent = !canViewMargins ? (staffRecord ? (staffRecord.role || 'Staff') : 'Partner / Staff') : 'Owner';
+        authRoleBadge.className = !canViewMargins
+          ? 'px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold capitalize'
           : 'px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold';
       }
       if (btnSignOut) btnSignOut.classList.toggle('hidden', !currentAuthUser);
       if (ownerCfgBox) ownerCfgBox.classList.toggle('hidden', lockedToPartner);
 
-      // Hide Edit/Delete buttons & sensitive settings when locked to Partner
+      // Enforce granular permissions in UI
       document.querySelectorAll('[data-edit-entry], [data-delete-entry], [data-delete-expense], [data-edit-asset], [data-delete-asset]').forEach(el => {
-        el.classList.toggle('hidden', lockedToPartner);
+        el.classList.toggle('hidden', !canEditDelete);
       });
+      document.querySelectorAll('[data-open-modal="return"]').forEach(el => el.classList.toggle('hidden', !canReturn));
+      document.querySelectorAll('[data-open-modal="expense"]').forEach(el => el.classList.toggle('hidden', !canExpense));
+      document.querySelectorAll('[data-open-modal="batch"], [data-open-modal="asset"]').forEach(el => el.classList.toggle('hidden', !canManageStock));
+      document.querySelectorAll('[data-open-modal="dayclose"]').forEach(el => el.classList.toggle('hidden', !canDayClose));
+
+      renderStaffList();
+    }
+
+    function renderStaffList() {
+      const container = document.getElementById('staffList');
+      if (!container) return;
+      const list = state.staffMembers || [];
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400">No staff accounts added yet. Tap "+ Add Staff" to create a Firebase login with custom permissions.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(s => {
+        const p = s.permissions || {};
+        const badges = [
+          p.canSale !== false ? 'POS' : '',
+          p.canDayClose !== false ? 'Day Close' : '',
+          p.canReturn ? 'Returns' : '',
+          p.canExpense ? 'OpEx' : '',
+          p.canManageStock ? 'Stock/Assets' : '',
+          p.canEditDelete ? 'Edit/Del' : '',
+          p.canViewMargins ? 'Margins' : ''
+        ].filter(Boolean).join(' • ');
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <p class="text-xs font-bold text-slate-900 truncate">${s.name}</p>
+                <span class="px-1.5 py-0.5 rounded-full ${s.active !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'} text-[10px] font-semibold">${s.active !== false ? (s.role || 'Staff') : 'Disabled'}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate">${s.email}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">${badges || 'View Only'}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-edit-staff="${s.uid}" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">Edit</button>
+              <button type="button" data-toggle-staff="${s.uid}" class="text-[11px] font-semibold ${s.active !== false ? 'text-amber-600' : 'text-emerald-600'}">${s.active !== false ? 'Disable' : 'Enable'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderSecurityUI() {
@@ -2174,7 +2442,7 @@
 
     // Modal helpers
     function closeAllModals() {
-      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal', 'assetModal', 'recoverAssetModal', 'expenseModal'].forEach(id => {
+      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal', 'assetModal', 'recoverAssetModal', 'expenseModal', 'staffModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -2241,7 +2509,7 @@
               <p class="text-sm font-bold text-emerald-700 mt-0.5">${fmtSmartINR(m.paidToOwner)}</p>
             </div>
             <div class="bg-indigo-50 rounded-xl p-3">
-              <p class="text-slate-500">From ${state.partnerName || 'Saleem'}</p>
+              <p class="text-slate-500">From ${getDefaultPartnerLabel()}</p>
               <p class="text-sm font-bold text-indigo-700 mt-0.5">${fmtSmartINR(m.handedOverBySaleem)}</p>
             </div>
           </div>
@@ -2393,6 +2661,7 @@
       noteInp.classList.add('hidden');
       document.getElementById('btnToggleSaleNote').classList.remove('hidden');
 
+      populatePartnerSelect(document.getElementById('salePartnerSelect'));
       updatePosPills();
       renderPosGrid();
       updatePosCheckoutBar();
@@ -2411,6 +2680,10 @@
           ? 'pos-holder-pill px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white shrink-0 transition'
           : 'pos-holder-pill px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0 transition';
       });
+      const partnerRow = document.getElementById('salePartnerRow');
+      if (partnerRow) {
+        partnerRow.classList.toggle('hidden', posHolder === 'owner');
+      }
     }
 
     function renderPosGrid() {
@@ -2591,19 +2864,7 @@
       renderPosGrid();
     });
 
-    document.getElementById('btnSavePartnerName').addEventListener('click', () => {
-      state.partnerName = document.getElementById('partnerNameInput').value.trim() || 'Saleem';
-      saveState();
-      renderAll();
-      showToast('Partner name updated');
-    });
 
-    document.getElementById('roleModeSelect').addEventListener('change', e => {
-      state.roleMode = e.target.value;
-      saveState();
-      renderAll();
-      showToast(state.roleMode === 'staff' ? 'Staff Mode active (margins hidden)' : 'Owner Mode active');
-    });
 
     document.getElementById('btnToggleSaleDate').addEventListener('click', () => {
       document.getElementById('saleDateRow').classList.toggle('hidden');
@@ -2661,10 +2922,14 @@
         const lineProfit = deductQty * (line.price - item.landedCost);
         totalBill += lineTotal;
 
+        const pSel = receivedBy === 'owner'
+          ? { partnerId: null, partnerName: null }
+          : resolvePartnerSelectValue(document.getElementById('salePartnerSelect'));
+        const pLabel = pSel.partnerName || 'TBD';
         const titleBase = note || 'Sale';
         const title = receivedBy === 'owner'
           ? `${titleBase} (paid directly to owner)`
-          : (receivedBy === 'saleem_handed' ? `${titleBase} (Saleem handed over)` : `${titleBase} (Sold by Saleem)`);
+          : (receivedBy === 'saleem_handed' ? `${titleBase} (${pLabel} handed over)` : `${titleBase} (Sold by ${pLabel})`);
 
         const entId = 'ent-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
         createdIds.push(entId);
@@ -2677,6 +2942,8 @@
           paymentMode: mode,
           amount: receivedBy === 'saleem_pending' ? 0 : lineTotal,
           paidToOwner: receivedBy === 'owner',
+          partnerId: pSel.partnerId,
+          partnerName: pSel.partnerName,
           fromSale: true,
           saleemSoldAmount: receivedBy === 'saleem_pending' ? lineTotal : 0,
           batchId: batch.id,
@@ -2727,7 +2994,8 @@
       document.getElementById('dayCloseOwnerAmt').value = '';
       document.getElementById('dayClosePartnerAmt').value = '0';
       document.getElementById('dcPartnerHanded').checked = false;
-      document.getElementById('dcPartnerHandedRow').classList.add('hidden');
+      populatePartnerSelect(document.getElementById('dayClosePartnerSelect'));
+      document.getElementById('dcPartnerOptions').classList.add('hidden');
 
       getAllAvailableItems().filter(i => i.remainingQty > 0).forEach(it => {
         dcCounts[`${it.batchId}::${it.id}`] = it.remainingQty;
@@ -2752,7 +3020,7 @@
       const partner = Math.min(total, Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0));
       document.getElementById('dayClosePartnerAmt').value = partner;
       document.getElementById('dayCloseOwnerAmt').value = Number((total - partner).toFixed(2));
-      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+      document.getElementById('dcPartnerOptions').classList.toggle('hidden', partner <= 0);
     }
 
     function renderDayCloseList() {
@@ -2872,7 +3140,7 @@
       const total = Math.max(0, Number(document.getElementById('dayCloseActualAmount').value) || 0);
       const partner = Math.min(total, Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0));
       document.getElementById('dayCloseOwnerAmt').value = Number((total - partner).toFixed(2));
-      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+      document.getElementById('dcPartnerOptions').classList.toggle('hidden', partner <= 0);
       recalcDayCloseSummary();
     });
 
@@ -2888,7 +3156,7 @@
       } else {
         document.getElementById('dayCloseOwnerAmt').value = Number((total - partner).toFixed(2));
       }
-      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+      document.getElementById('dcPartnerOptions').classList.toggle('hidden', partner <= 0);
       recalcDayCloseSummary();
     });
 
@@ -2899,7 +3167,7 @@
       const total = Number((owner + partner).toFixed(2));
       document.getElementById('dayCloseActualAmount').value = total;
       dcActualManuallyEdited = true;
-      document.getElementById('dcPartnerHandedRow').classList.toggle('hidden', partner <= 0);
+      document.getElementById('dcPartnerOptions').classList.toggle('hidden', partner <= 0);
       recalcDayCloseSummary();
     });
 
@@ -2918,7 +3186,10 @@
       const partnerAmt = Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0);
       const partnerHanded = document.getElementById('dcPartnerHanded').checked;
       const noteText = document.getElementById('dayCloseNote').value.trim();
-      const pName = (state.partnerName || 'Saleem').trim() || 'Saleem';
+      const pSel = partnerAmt > 0
+        ? resolvePartnerSelectValue(document.getElementById('dayClosePartnerSelect'))
+        : { partnerId: null, partnerName: 'TBD' };
+      const pName = pSel.partnerName || 'TBD';
 
       const errEl = document.getElementById('dcErrorMsg');
       errEl.classList.add('hidden');
@@ -2969,7 +3240,8 @@
           createdIds.push(id2);
           state.entries.unshift({
             id: id2, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally', fromDayClose: true,
-            paymentMode: dcPayMode, amount: partnerHanded ? partnerAmt : 0, paidToOwner: false, fromSale: true,
+            paymentMode: dcPayMode, amount: partnerHanded ? partnerAmt : 0, paidToOwner: false,
+            partnerId: pSel.partnerId, partnerName: pName, fromSale: true,
             saleemSoldAmount: partnerHanded ? 0 : partnerAmt, batchId: null, batchName: null, itemId: null, itemName: null,
             pieces: 0, unitPrice: 0, profit: 0
           });
@@ -3015,7 +3287,8 @@
             createdIds.push(idP);
             state.entries.unshift({
               id: idP, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
-              paymentMode: dcPayMode, amount: partnerHanded ? pAmt : 0, paidToOwner: false, fromSale: true,
+              paymentMode: dcPayMode, amount: partnerHanded ? pAmt : 0, paidToOwner: false,
+              partnerId: pSel.partnerId, partnerName: pName, fromSale: true,
               saleemSoldAmount: partnerHanded ? 0 : pAmt,
               batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
               pieces: pPcs, unitPrice: pPcs > 0 ? Number((pAmt / pPcs).toFixed(2)) : 0,
@@ -3030,6 +3303,8 @@
               paymentMode: dcPayMode,
               amount: (isOwnerOnly || partnerHanded) ? lineTotal : 0,
               paidToOwner: isOwnerOnly,
+              partnerId: isOwnerOnly ? null : pSel.partnerId,
+              partnerName: isOwnerOnly ? null : pName,
               fromSale: true,
               saleemSoldAmount: (!isOwnerOnly && !partnerHanded) ? lineTotal : 0,
               batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
@@ -3070,8 +3345,13 @@
     });
 
     // RETURN MODAL LOGIC
-    function initReturnModal() {
+    function initReturnModal(preselectPartnerId) {
       document.getElementById('retDate').value = DEFAULT_TODAY;
+      if (preselectPartnerId) {
+        document.getElementById('retSourceType').value = 'saleem';
+      }
+      populatePartnerSelect(document.getElementById('retPartnerSelect'), preselectPartnerId);
+      document.getElementById('retPartnerRow').classList.toggle('hidden', document.getElementById('retSourceType').value !== 'saleem');
       document.getElementById('retAmount').value = '';
       document.getElementById('retPieces').value = '';
       document.getElementById('retSellPrice').value = '';
@@ -3117,6 +3397,9 @@
         document.getElementById('retAmount').value = (pcs * price).toFixed(2).replace(/\.00$/, '');
       }
     }
+    document.getElementById('retSourceType').addEventListener('change', e => {
+      document.getElementById('retPartnerRow').classList.toggle('hidden', e.target.value !== 'saleem');
+    });
     document.getElementById('retPieces').addEventListener('input', autoCalcReturnAmount);
     document.getElementById('retSellPrice').addEventListener('input', autoCalcReturnAmount);
 
@@ -3151,14 +3434,19 @@
         }
       }
 
+      const pSel = sourceType === 'saleem'
+        ? resolvePartnerSelectValue(document.getElementById('retPartnerSelect'))
+        : { partnerId: null, partnerName: null };
       state.entries.unshift({
         id: 'ent-' + Date.now(),
         date,
-        title: note || (sourceType === 'saleem' ? 'Return by Saleem' : 'Direct Return'),
+        title: note || (sourceType === 'saleem' ? `Return by ${pSel.partnerName || 'TBD'}` : 'Direct Return'),
         note: '',
         paymentMode,
         amount,
         paidToOwner: sourceType === 'owner',
+        partnerId: pSel.partnerId,
+        partnerName: pSel.partnerName,
         fromSale: false,
         saleemSoldAmount: 0,
         batchId,
@@ -3490,7 +3778,7 @@
     function updateReportText() {
       const date = document.getElementById('reportDateInput').value || DEFAULT_TODAY;
       const m = computeMetrics();
-      const pName = (state.partnerName || 'Saleem').trim() || 'Saleem';
+      const pName = getDefaultPartnerLabel();
       const dayEntries = state.entries.filter(e => e.date === date);
       const dayExpenses = (state.expenses || []).filter(x => x.date === date);
       const dayAssets = (state.assets || []).filter(a => a.date === date);
@@ -3525,7 +3813,9 @@
         `To Recover: ${fmtSmartINR(m.toRecover)}`,
         `Net Profit (After OpEx): ${fmtINR(m.netProfit, 2)}`,
         `Stock Left: ${m.stockLeft} pcs (Est. ${fmtSmartINR(m.estStockValue)})`,
-        `${pName} Balance: ${m.saleemNet >= 0 ? fmtSmartINR(m.saleemNet) + ' advance' : fmtSmartINR(Math.abs(m.saleemNet)) + ' due'}`
+        ...(m.partnerBalances && m.partnerBalances.length > 1
+          ? m.partnerBalances.map(p => `${p.name} Balance: ${p.net >= 0 ? fmtSmartINR(p.net) + ' advance' : fmtSmartINR(Math.abs(p.net)) + ' due'}`)
+          : [`${pName} Balance: ${m.saleemNet >= 0 ? fmtSmartINR(m.saleemNet) + ' advance' : fmtSmartINR(Math.abs(m.saleemNet)) + ' due'}`])
       );
       if (lowItems.length > 0) {
         lines.push(`Low Stock (≤${thr} pcs): ${lowItems.map(it => `${it.name} (${it.remainingQty})`).join(', ')}`);
@@ -3736,9 +4026,12 @@
       document.getElementById('editEntryDate').value = ent.date || DEFAULT_TODAY;
       document.getElementById('editEntryAmount').value = ent.amount > 0 ? ent.amount : (ent.saleemSoldAmount || 0);
       document.getElementById('editEntryMode').value = ent.paymentMode || 'Cash';
-      document.getElementById('editEntryHolder').value = ent.paidToOwner
+      const holderVal = ent.paidToOwner
         ? 'owner'
         : (ent.saleemSoldAmount > 0 && ent.amount === 0 ? 'saleem_pending' : 'saleem_handed');
+      document.getElementById('editEntryHolder').value = holderVal;
+      populatePartnerSelect(document.getElementById('editEntryPartnerSelect'), ent.partnerId);
+      document.getElementById('editEntryPartnerRow').classList.toggle('hidden', holderVal === 'owner');
       document.getElementById('editEntryNote').value = ent.note || '';
 
       const pcsRow = document.getElementById('editEntryPiecesRow');
@@ -3789,6 +4082,14 @@
       ent.paymentMode = mode;
       ent.note = note;
       ent.paidToOwner = holder === 'owner';
+      if (holder === 'owner') {
+        ent.partnerId = null;
+        ent.partnerName = null;
+      } else {
+        const pSel = resolvePartnerSelectValue(document.getElementById('editEntryPartnerSelect'));
+        ent.partnerId = pSel.partnerId;
+        ent.partnerName = pSel.partnerName;
+      }
       if (holder === 'saleem_pending') {
         ent.amount = 0;
         ent.saleemSoldAmount = amt;
@@ -3801,6 +4102,27 @@
       renderAll();
       closeAllModals();
       showToast('Ledger entry updated');
+    });
+
+    document.getElementById('editEntryHolder').addEventListener('change', e => {
+      document.getElementById('editEntryPartnerRow').classList.toggle('hidden', e.target.value === 'owner');
+    });
+
+    document.getElementById('partnerCardsGrid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-handover-partner]');
+      if (!btn) return;
+      const pId = btn.dataset.handoverPartner;
+      closeAllModals();
+      initReturnModal(pId);
+      document.getElementById('returnModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('partnerFilterPills').addEventListener('click', e => {
+      const btn = e.target.closest('[data-partner-filter]');
+      if (!btn) return;
+      selectedPartnerFilter = btn.dataset.partnerFilter || 'all';
+      renderSaleem(computeMetrics());
     });
 
     document.getElementById('activityList').addEventListener('click', e => {
@@ -3840,6 +4162,146 @@
       });
     });
 
+
+    // STAFF MANAGEMENT (Direct Firebase Auth User Creation + Permissions)
+    function applyStaffPreset(preset) {
+      const setPerm = (id, val) => { const el = document.getElementById(id); if (el) el.checked = val; };
+      if (preset === 'sales') {
+        setPerm('permSale', true); setPerm('permDayClose', true); setPerm('permReturn', false);
+        setPerm('permExpense', false); setPerm('permManageStock', false); setPerm('permEditDelete', false); setPerm('permViewMargins', false);
+      } else if (preset === 'partner') {
+        setPerm('permSale', true); setPerm('permDayClose', true); setPerm('permReturn', true);
+        setPerm('permExpense', true); setPerm('permManageStock', false); setPerm('permEditDelete', false); setPerm('permViewMargins', false);
+      } else if (preset === 'manager') {
+        setPerm('permSale', true); setPerm('permDayClose', true); setPerm('permReturn', true);
+        setPerm('permExpense', true); setPerm('permManageStock', true); setPerm('permEditDelete', true); setPerm('permViewMargins', false);
+      }
+    }
+
+    document.getElementById('staffRolePreset').addEventListener('change', e => applyStaffPreset(e.target.value));
+
+    document.getElementById('btnOpenAddStaff').addEventListener('click', () => {
+      closeAllModals();
+      document.getElementById('staffEditUid').value = '';
+      document.getElementById('staffModalTitle').textContent = 'Add Staff Member';
+      document.getElementById('staffSubmitBtn').textContent = 'Create Firebase User & Save';
+      document.getElementById('staffName').value = '';
+      document.getElementById('staffEmail').value = '';
+      document.getElementById('staffEmail').disabled = false;
+      document.getElementById('staffPassword').value = '';
+      document.getElementById('staffPassword').required = true;
+      document.getElementById('staffPasswordWrap').classList.remove('hidden');
+      document.getElementById('staffRolePreset').value = 'sales';
+      applyStaffPreset('sales');
+      document.getElementById('staffFormErr').classList.add('hidden');
+      document.getElementById('staffModal').classList.remove('hidden');
+    });
+
+    document.getElementById('staffList').addEventListener('click', async e => {
+      const editBtn = e.target.closest('[data-edit-staff]');
+      if (editBtn) {
+        const s = (state.staffMembers || []).find(x => x.uid === editBtn.dataset.editStaff);
+        if (!s) return;
+        closeAllModals();
+        document.getElementById('staffEditUid').value = s.uid;
+        document.getElementById('staffModalTitle').textContent = 'Edit Staff Permissions';
+        document.getElementById('staffSubmitBtn').textContent = 'Update Permissions';
+        document.getElementById('staffName').value = s.name || '';
+        document.getElementById('staffEmail').value = s.email || '';
+        document.getElementById('staffEmail').disabled = true;
+        document.getElementById('staffPassword').required = false;
+        document.getElementById('staffPasswordWrap').classList.add('hidden');
+        document.getElementById('staffRolePreset').value = s.role || 'sales';
+        const p = s.permissions || {};
+        document.getElementById('permSale').checked = p.canSale !== false;
+        document.getElementById('permDayClose').checked = p.canDayClose !== false;
+        document.getElementById('permReturn').checked = Boolean(p.canReturn);
+        document.getElementById('permExpense').checked = Boolean(p.canExpense);
+        document.getElementById('permManageStock').checked = Boolean(p.canManageStock);
+        document.getElementById('permEditDelete').checked = Boolean(p.canEditDelete);
+        document.getElementById('permViewMargins').checked = Boolean(p.canViewMargins);
+        document.getElementById('staffFormErr').classList.add('hidden');
+        document.getElementById('staffModal').classList.remove('hidden');
+        return;
+      }
+      const togBtn = e.target.closest('[data-toggle-staff]');
+      if (togBtn) {
+        const s = (state.staffMembers || []).find(x => x.uid === togBtn.dataset.toggleStaff);
+        if (!s) return;
+        s.active = s.active === false;
+        if (firebaseDb) {
+          try { await firebaseDb.ref('staffUsers/' + s.uid).set(s); } catch (err) {}
+        }
+        saveState();
+        renderAll();
+        showToast(`${s.name} ${s.active ? 'enabled' : 'disabled'}`);
+      }
+    });
+
+    document.getElementById('staffForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('staffFormErr');
+      errEl.classList.add('hidden');
+      const editUid = document.getElementById('staffEditUid').value;
+      const name = document.getElementById('staffName').value.trim();
+      const email = document.getElementById('staffEmail').value.trim();
+      const password = document.getElementById('staffPassword').value;
+      const role = document.getElementById('staffRolePreset').value;
+      const permissions = {
+        canSale: document.getElementById('permSale').checked,
+        canDayClose: document.getElementById('permDayClose').checked,
+        canReturn: document.getElementById('permReturn').checked,
+        canExpense: document.getElementById('permExpense').checked,
+        canManageStock: document.getElementById('permManageStock').checked,
+        canEditDelete: document.getElementById('permEditDelete').checked,
+        canViewMargins: document.getElementById('permViewMargins').checked
+      };
+      if (!name || !email) return;
+      if (!Array.isArray(state.staffMembers)) state.staffMembers = [];
+
+      const submitBtn = document.getElementById('staffSubmitBtn');
+      submitBtn.disabled = true;
+      try {
+        if (editUid) {
+          const idx = state.staffMembers.findIndex(x => x.uid === editUid);
+          if (idx !== -1) {
+            state.staffMembers[idx] = { ...state.staffMembers[idx], name, role, permissions };
+            if (firebaseDb) {
+              await firebaseDb.ref('staffUsers/' + editUid).set(state.staffMembers[idx]);
+            }
+          }
+          saveState();
+          renderAll();
+          closeAllModals();
+          showToast(`Updated permissions for ${name}`);
+        } else {
+          if (!password || password.length < 6) throw new Error('Password must be at least 6 characters.');
+          let newUid = 'staff-' + Date.now();
+          if (window.firebase && firebase.initializeApp) {
+            const secApp = firebase.apps.find(a => a.name === 'staffCreator') || firebase.initializeApp(FIREBASE_CONFIG, 'staffCreator');
+            const secAuth = secApp.auth();
+            const cred = await secAuth.createUserWithEmailAndPassword(email, password);
+            newUid = cred.user.uid;
+            await secAuth.signOut();
+          }
+          const staffObj = { uid: newUid, name, email, role, permissions, active: true, createdAt: new Date().toISOString() };
+          state.staffMembers.unshift(staffObj);
+          if (firebaseDb) {
+            await firebaseDb.ref('staffUsers/' + newUid).set(staffObj);
+          }
+          saveState();
+          renderAll();
+          closeAllModals();
+          showToast(`Created Firebase account for ${name}`);
+        }
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not create staff user.';
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
     // FIREBASE AUTHENTICATION & AUTHORITY HANDLERS
     function updateAuthUI() {
       const overlay = document.getElementById('authOverlay');
@@ -3859,6 +4321,16 @@
           isOfflinePreview = false;
           const ownerList = (state.ownerEmail || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
           const uEmail = (user.email || '').toLowerCase();
+          const stRec = (state.staffMembers || []).find(s => s.uid === user.uid || (s.email || '').toLowerCase() === uEmail);
+          if (stRec && stRec.active === false && !ownerList.includes(uEmail)) {
+            const errEl = document.getElementById('authErrorMsg');
+            if (errEl) {
+              errEl.textContent = 'Your staff account has been disabled by the owner.';
+              errEl.classList.remove('hidden');
+            }
+            firebaseAuth.signOut();
+            return;
+          }
           if (ownerList.length > 0 && !ownerList.includes(uEmail)) {
             state.roleMode = 'staff';
           }
