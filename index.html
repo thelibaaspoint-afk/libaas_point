@@ -139,18 +139,6 @@
         <span class="text-xs font-semibold text-amber-800 shrink-0">View &rsaquo;</span>
       </button>
 
-      <!-- Saleem's Account Quick Banner -->
-      <button type="button" id="btnJumpSaleem" class="w-full text-left bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4 shadow-sm hover:opacity-95 transition flex items-center justify-between gap-3">
-        <div>
-          <div class="flex items-center gap-2">
-            <span id="overviewPartnerTitle" class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Partner Account</span>
-            <span id="overviewSaleemBadge" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">₹12,000 advance</span>
-          </div>
-          <p id="overviewSaleemSub" class="text-xs sm:text-sm text-indigo-50 mt-1">Sold ₹0 • Handed over ₹12,000 • Tap for daily account</p>
-        </div>
-        <i data-lucide="chevron-right" class="w-5 h-5 text-white/80 shrink-0"></i>
-      </button>
-
       <!-- Quick Action Row -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <button type="button" data-open-modal="dayclose" class="bg-white hover:bg-violet-50 border border-violet-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-1.5 text-center transition shadow-sm">
@@ -179,7 +167,49 @@
         </button>
       </div>
 
-      <!-- Charts Grid -->
+      <!-- Partner Account Quick Banner -->
+      <button type="button" id="btnJumpSaleem" class="w-full text-left bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-4 shadow-sm hover:opacity-95 transition flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="overviewPartnerTitle" class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Partner Account</span>
+            <span id="overviewSaleemBadge" class="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-bold">₹12,000 advance</span>
+          </div>
+          <p id="overviewSaleemSub" class="text-xs sm:text-sm text-indigo-50 mt-1">Sold ₹0 • Handed over ₹12,000 • Tap for daily account</p>
+        </div>
+        <i data-lucide="chevron-right" class="w-5 h-5 text-white/80 shrink-0"></i>
+      </button>
+
+      <!-- Analytical Performance Section (Top) -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Performance by Category</h2>
+            <p class="text-[11px] text-slate-400">Sell-through, recovery %, margins &amp; remaining value</p>
+          </div>
+          <span id="topCategoryBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold"></span>
+        </div>
+        <div id="categoryBreakdownContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Roadside Insights: Spot Performance & Price Tiers -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="spotPerformanceCard" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Spot / Market Performance</h2>
+            <span class="text-[11px] text-slate-400">Net after OpEx</span>
+          </div>
+          <div id="spotPerformanceList" class="space-y-2"></div>
+        </div>
+        <div id="roadsideInsightsCard" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Price Tiers &amp; Fast Movers</h2>
+            <span class="text-[11px] text-slate-400">Roadside winners</span>
+          </div>
+          <div id="roadsideInsightsList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Charts Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
           <h2 class="text-sm font-bold text-slate-800 mb-3">Daily Collections Trend</h2>
@@ -194,12 +224,6 @@
           </div>
           <div id="investmentBreakdownList" class="grid grid-cols-2 gap-2 text-xs"></div>
         </div>
-      </div>
-
-      <!-- Category & Margin Breakdown -->
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
-        <h2 class="text-sm font-bold text-slate-800 mb-3">Performance by Category</h2>
-        <div id="categoryBreakdownContainer" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -232,12 +256,15 @@
 
     <!-- SALEEM'S LEDGER TAB -->
     <section id="tab-saleem" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="min-w-0">
           <h2 id="partnerTabHeading" class="text-base font-bold text-slate-900">Partner Account</h2>
           <p class="text-xs text-slate-500">Collections, direct owner payments &amp; daily balance</p>
         </div>
-        <button type="button" data-open-modal="return" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Handover</button>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" data-open-modal="issuestock" class="flex-1 sm:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm">+ Issue Stock</button>
+          <button type="button" data-open-modal="return" class="flex-1 sm:flex-none whitespace-nowrap px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">+ Handover</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -261,6 +288,17 @@
       </div>
 
       <div id="partnerCardsGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <div id="openIssuesSection" class="hidden bg-amber-50/70 rounded-2xl p-4 border border-amber-200/80 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-amber-950">Out With Partners (Open Stock)</h3>
+            <p class="text-[11px] text-amber-700">Tap Settle when partner returns with unsold pieces &amp; cash</p>
+          </div>
+          <span id="openIssuesBadge" class="px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-[11px] font-bold">0 pcs</span>
+        </div>
+        <div id="openIssuesList" class="space-y-2"></div>
+      </div>
 
       <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -558,7 +596,22 @@
             <select id="salePartnerSelect" class="flex-1 text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"></select>
           </div>
 
-          <input id="saleNote" type="text" placeholder="Customer or note (e.g. Imtiyaz)" class="hidden w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <div class="flex items-center gap-1.5">
+            <input id="saleSpot" type="text" placeholder="Spot / Market (optional)" class="w-36 sm:w-44 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-500 shrink-0" />
+            <div id="saleSpotChips" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          </div>
+
+          <div id="posBargainBar" class="hidden flex items-center justify-between gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
+            <span class="text-[11px] font-semibold text-slate-600 shrink-0">Bargain:</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-pos-disc="20" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">-₹20</button>
+              <button type="button" data-pos-disc="50" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">-₹50</button>
+              <button type="button" data-pos-disc="100" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">-₹100</button>
+              <button type="button" id="btnResetPosDisc" class="hidden px-2 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-semibold">Reset</button>
+            </div>
+          </div>
+
+          <input id="saleNote" type="text" placeholder="Customer or note (e.g. Combo deal)" class="hidden w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
 
           <p id="posLossWarning" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 text-center"></p>
 
@@ -903,6 +956,11 @@
             </label>
           </div>
 
+          <div class="flex items-center gap-1.5">
+            <input id="dayCloseSpot" type="text" placeholder="Spot / Market (optional)" class="w-40 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-violet-500 shrink-0" />
+            <div id="dayCloseSpotChips" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          </div>
+
           <input id="dayCloseNote" type="text" placeholder="Note (e.g. End of day closing)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500" />
 
           <p id="dcErrorMsg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
@@ -1062,14 +1120,116 @@
           </div>
         </div>
         <div>
+          <label for="expenseSpot" class="block text-xs font-semibold text-slate-700 mb-1">Spot / Market (Optional)</label>
+          <input id="expenseSpot" type="text" placeholder="e.g. Shiggaon Market, Main Road" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          <div id="expenseSpotChips" class="flex items-center gap-1 overflow-x-auto no-scrollbar mt-1.5"></div>
+        </div>
+        <div>
           <label for="expenseNotes" class="block text-xs font-semibold text-slate-700 mb-1">Notes (Optional)</label>
-          <input id="expenseNotes" type="text" placeholder="e.g. Paid for December" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+          <input id="expenseNotes" type="text" placeholder="e.g. Spot rent, auto fare, bhatta" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm">Save Operating Expense</button>
       </form>
     </div>
   </div>
 
+
+  <!-- ISSUE STOCK TO PARTNER MODAL -->
+  <div id="issueStockModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Issue Stock to Partner</h3>
+          <p class="text-[11px] text-slate-500">Stock Out → Partner sells on roadside → Settle cash &amp; unsold later</p>
+        </div>
+        <button type="button" aria-label="Close Issue Stock" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="issueStockForm" class="flex flex-col flex-1 min-h-0">
+        <div class="p-4 space-y-3 overflow-y-auto flex-1">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="issuePartnerSelect" class="block text-[11px] font-semibold text-slate-700 mb-1">Partner *</label>
+              <select id="issuePartnerSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white font-semibold"></select>
+            </div>
+            <div>
+              <label for="issueDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Date *</label>
+              <input id="issueDate" type="date" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div>
+            <label for="issueSpot" class="block text-[11px] font-semibold text-slate-700 mb-1">Roadside Spot / Market (Optional)</label>
+            <input id="issueSpot" type="text" placeholder="e.g. Shiggaon Market, Main Road" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+            <div id="issueSpotChips" class="flex items-center gap-1 overflow-x-auto no-scrollbar mt-1.5"></div>
+          </div>
+          <div id="issueItemsList" class="space-y-2"></div>
+        </div>
+        <div class="border-t border-slate-200 bg-slate-50 p-3.5 space-y-2 shrink-0">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-700">
+            <span id="issueSummaryPcs">0 pcs selected</span>
+            <span id="issueSummaryVal">Est. value ₹0</span>
+          </div>
+          <p id="issueErrMsg" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5 text-center"></p>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition">Issue Stock to Partner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTLE PARTNER STOCK ISSUE MODAL -->
+  <div id="settleIssueModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Settle Partner Stock</h3>
+          <p id="settleIssueSub" class="text-[11px] text-slate-500">Enter unsold pieces returned &amp; cash collected</p>
+        </div>
+        <button type="button" aria-label="Close Settle Stock" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="settleIssueForm" class="flex flex-col flex-1 min-h-0">
+        <input type="hidden" id="settleIssueId" value="" />
+        <div id="settleItemsList" class="p-4 space-y-2.5 overflow-y-auto flex-1"></div>
+        <div class="border-t border-slate-200 bg-slate-50 p-3.5 space-y-2.5 shrink-0">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span id="settleSoldSummary" class="text-slate-700">Sold: 0 pcs • Returned: 0 pcs</span>
+            <span id="settleExpectedLabel" class="text-indigo-700">Expected: ₹0</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="settleCollected" class="block text-[11px] font-semibold text-slate-700 mb-1">Total Collected (₹) *</label>
+              <input id="settleCollected" type="number" min="0" step="any" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-900" />
+            </div>
+            <div>
+              <label for="settleMode" class="block text-[11px] font-semibold text-slate-700 mb-1">Payment Mode</label>
+              <select id="settleMode" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
+                <option value="Cash">Cash</option>
+                <option value="UPI / Online">UPI / Online</option>
+                <option value="Mixed">Mixed</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="settleSpot" class="block text-[11px] font-semibold text-slate-700 mb-1">Spot / Market</label>
+              <input id="settleSpot" type="text" placeholder="Spot / Market" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="settleDate" class="block text-[11px] font-semibold text-slate-700 mb-1">Settlement Date</label>
+              <input id="settleDate" type="date" required class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs" />
+            </div>
+          </div>
+          <label class="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-2 cursor-pointer">
+            <span class="text-xs font-medium text-slate-700">Cash already handed over to owner?</span>
+            <input id="settleHanded" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          </label>
+          <button type="submit" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">Confirm Settlement &amp; Return Unsold</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ADD / EDIT STAFF MEMBER MODAL -->
   <div id="staffModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -1106,6 +1266,20 @@
             <option value="partner">Partner (POS, Day Close &amp; Handovers)</option>
             <option value="manager">Store Manager (Stock, OpEx &amp; Edit)</option>
           </select>
+        </div>
+        <div id="staffPartnerCompBox" class="hidden grid grid-cols-3 gap-2 bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-3">
+          <div>
+            <label for="staffCommPerPc" class="block text-[10px] font-bold text-indigo-900 mb-1">Comm / Pc (₹)</label>
+            <input id="staffCommPerPc" type="number" min="0" step="any" placeholder="0" class="w-full rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+          </div>
+          <div>
+            <label for="staffCommPct" class="block text-[10px] font-bold text-indigo-900 mb-1">Comm %</label>
+            <input id="staffCommPct" type="number" min="0" max="100" step="any" placeholder="0" class="w-full rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+          </div>
+          <div>
+            <label for="staffDailyBhatta" class="block text-[10px] font-bold text-indigo-900 mb-1">Daily Bhatta (₹)</label>
+            <input id="staffDailyBhatta" type="number" min="0" step="any" placeholder="0" class="w-full rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold" />
+          </div>
         </div>
         <div class="bg-slate-50 rounded-2xl p-3 space-y-2 border border-slate-200/80">
           <p class="text-[11px] font-bold uppercase text-slate-500">Authorities &amp; Permissions</p>
@@ -1658,9 +1832,46 @@
     });
 
     let selectedPartnerFilter = 'all';
+    let posBargainDiscount = 0;
+    let issueCounts = {};
+    let settleReturnCounts = {};
+
+    function getSpotsList() {
+      const defaults = ['Main Road', 'Weekly Market', 'Station Road'];
+      if (!Array.isArray(state.spots) || state.spots.length === 0) return defaults;
+      return state.spots;
+    }
+
+    function rememberSpot(spot) {
+      const clean = (spot || '').trim();
+      if (!clean) return '';
+      if (!Array.isArray(state.spots)) state.spots = getSpotsList().slice();
+      if (!state.spots.some(s => s.toLowerCase() === clean.toLowerCase())) {
+        state.spots.unshift(clean);
+        if (state.spots.length > 12) state.spots = state.spots.slice(0, 12);
+      }
+      return clean;
+    }
+
+    function renderSpotChips(containerId, inputId) {
+      const box = document.getElementById(containerId);
+      const inp = document.getElementById(inputId);
+      if (!box || !inp) return;
+      const spots = getSpotsList();
+      box.innerHTML = spots.map(s =>
+        `<button type="button" data-pick-spot="${s}" class="px-2 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-semibold shrink-0 transition">${s}</button>`
+      ).join('');
+      box.onclick = e => {
+        const btn = e.target.closest('[data-pick-spot]');
+        if (!btn) return;
+        inp.value = btn.dataset.pickSpot;
+      };
+    }
 
     function getActivePartners() {
-      return (state.staffMembers || []).filter(s => s.role === 'partner' && s.active !== false);
+      return (state.staffMembers || [])
+        .filter(s => s.role === 'partner' && s.active !== false)
+        .map(s => ({ ...s, id: s.id || s.uid }));
     }
 
     function getDefaultPartnerLabel() {
@@ -1686,7 +1897,8 @@
       }
       selectEl.innerHTML = partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
       const currentStaff = getCurrentStaffRecord();
-      const targetId = preferredId || (currentStaff && currentStaff.role === 'partner' && currentStaff.active !== false ? currentStaff.id : partners[0].id);
+      const curStaffId = currentStaff ? (currentStaff.id || currentStaff.uid) : null;
+      const targetId = preferredId || (currentStaff && currentStaff.role === 'partner' && currentStaff.active !== false ? curStaffId : partners[0].id);
       if (partners.some(p => p.id === targetId)) {
         selectEl.value = targetId;
       } else {
@@ -1706,12 +1918,12 @@
     function resolveEntryPartner(e) {
       if (e.partnerId) {
         const s = (state.staffMembers || []).find(x => x.id === e.partnerId || x.uid === e.partnerId);
-        if (s) return { id: s.id, name: s.name };
+        if (s) return { id: s.id || s.uid, name: s.name };
         return { id: e.partnerId, name: e.partnerName || 'TBD' };
       }
       if (e.partnerName && e.partnerName !== 'TBD') {
         const byName = (state.staffMembers || []).find(x => (x.name || '').toLowerCase() === e.partnerName.toLowerCase());
-        if (byName) return { id: byName.id, name: byName.name };
+        if (byName) return { id: byName.id || byName.uid, name: byName.name };
         return { id: 'name:' + e.partnerName.toLowerCase(), name: e.partnerName };
       }
       return { id: 'unassigned', name: 'TBD' };
@@ -1761,7 +1973,13 @@
       const partnerMap = {};
 
       getActivePartners().forEach(p => {
-        partnerMap[p.id] = { id: p.id, name: p.name, sold: 0, handed: 0, net: 0, active: true };
+        partnerMap[p.id] = {
+          id: p.id, name: p.name, sold: 0, handed: 0, net: 0, active: true,
+          piecesSold: 0, salesValue: 0,
+          commPerPc: Number(p.commissionPerPiece) || 0,
+          commPct: Number(p.commissionPct) || 0,
+          dailyBhatta: Number(p.dailyBhatta) || 0
+        };
       });
 
       state.entries.forEach(e => {
@@ -1779,18 +1997,25 @@
         if (!e.paidToOwner && (amt > 0 || soldAmt > 0)) {
           const pInfo = resolveEntryPartner(e);
           if (!partnerMap[pInfo.id]) {
-            partnerMap[pInfo.id] = { id: pInfo.id, name: pInfo.name, sold: 0, handed: 0, net: 0, active: false };
+            partnerMap[pInfo.id] = { id: pInfo.id, name: pInfo.name, sold: 0, handed: 0, net: 0, active: false, piecesSold: 0, salesValue: 0, commPerPc: 0, commPct: 0, dailyBhatta: 0 };
           }
           partnerMap[pInfo.id].handed += amt;
           partnerMap[pInfo.id].sold += soldAmt;
+          partnerMap[pInfo.id].piecesSold += Number(e.pieces) || 0;
+          partnerMap[pInfo.id].salesValue += (amt + soldAmt);
         }
         trackedProfit += Number(e.profit) || 0;
       });
 
       const partnerBalances = Object.values(partnerMap).map(p => ({
         ...p,
-        net: p.handed - p.sold
+        net: p.handed - p.sold,
+        earnedCommission: Number(((p.piecesSold * p.commPerPc) + (p.salesValue * (p.commPct / 100))).toFixed(2))
       }));
+
+      const pcsOutWithPartners = (state.partnerIssues || [])
+        .filter(iss => iss.status === 'open')
+        .reduce((sum, iss) => sum + (iss.items || []).reduce((s, it) => s + (Number(it.issuedQty) || 0), 0), 0);
 
       const toRecover = Math.max(0, totalInvested - totalReturns);
       const recoveryPct = totalInvested > 0 ? Math.min(100, (totalReturns / totalInvested) * 100) : 0;
@@ -1808,7 +2033,7 @@
         totalInvested, stockInvested, assetsInvested, assetsHoldingValue, totalExpenses, netProfit,
         totalQty, stockLeft, estStockValue, baseCost, gst, delivery, extra, fullSelloutProfit,
         totalReturns, trackedProfit, paidToOwner, handedOverBySaleem, soldWithSaleem, saleemNet,
-        partnerBalances, toRecover, recoveryPct, avgCost: avgStockCost
+        partnerBalances, pcsOutWithPartners, toRecover, recoveryPct, avgCost: avgStockCost
       };
     }
 
@@ -1833,7 +2058,9 @@
         ? `Net profit: ${fmtINR(m.netProfit, 2)} (OpEx -${fmtSmartINR(m.totalExpenses)})`
         : `Tracked profit: ${fmtINR(m.trackedProfit, 2)}`;
       document.getElementById('kpiStockLeft').textContent = `${m.stockLeft} pcs left`;
-      document.getElementById('kpiStockValue').textContent = `Est. value: ${fmtSmartINR(m.estStockValue)}`;
+      document.getElementById('kpiStockValue').textContent = m.pcsOutWithPartners > 0
+        ? `Est. ${fmtSmartINR(m.estStockValue)} • ${m.pcsOutWithPartners} pcs w/ partners`
+        : `Est. value: ${fmtSmartINR(m.estStockValue)}`;
 
       const threshold = Number(state.lowStockThreshold ?? 5);
       const lowItems = getAllAvailableItems().filter(it => (Number(it.remainingQty) || 0) <= threshold);
@@ -1885,41 +2112,186 @@
         </div>
       `).join('');
 
-      // Category Breakdown
+      // Category Breakdown (Analytical)
       const categories = {};
       state.batches.forEach(b => {
         const cat = b.category || 'General';
-        if (!categories[cat]) categories[cat] = { invested: 0, totalQty: 0, remQty: 0, estProfit: 0, collected: 0 };
+        if (!categories[cat]) categories[cat] = { invested: 0, totalQty: 0, remQty: 0, remValue: 0, estProfit: 0, collected: 0, trackedProfit: 0, soldPcs: 0 };
         categories[cat].invested += Number(b.totalCost) || 0;
         (b.items || []).forEach(it => {
-          categories[cat].totalQty += Number(it.qty) || 0;
-          categories[cat].remQty += Number(it.remainingQty) || 0;
-          categories[cat].estProfit += (Number(it.qty) || 0) * ((Number(it.sellPrice) || 0) - (Number(it.landedCost) || 0));
+          const q = Number(it.qty) || 0;
+          const rem = Number(it.remainingQty) || 0;
+          const sell = Number(it.sellPrice) || 0;
+          const landed = Number(it.landedCost) || 0;
+          categories[cat].totalQty += q;
+          categories[cat].remQty += rem;
+          categories[cat].remValue += rem * sell;
+          categories[cat].estProfit += q * (sell - landed);
         });
       });
       state.entries.forEach(e => {
         if (e.batchId) {
           const b = state.batches.find(x => x.id === e.batchId);
           const cat = b ? (b.category || 'General') : 'General';
-          if (categories[cat]) categories[cat].collected += Number(e.amount) || 0;
+          if (categories[cat]) {
+            categories[cat].collected += (Number(e.amount) || 0) + (Number(e.saleemSoldAmount) || 0);
+            categories[cat].trackedProfit += Number(e.profit) || 0;
+            categories[cat].soldPcs += Number(e.pieces) || 0;
+          }
         }
       });
 
-      document.getElementById('categoryBreakdownContainer').innerHTML = Object.entries(categories).map(([cat, data]) => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-sm font-bold text-slate-900">${cat}</p>
-            <p class="text-xs text-slate-500">Invested: ${fmtSmartINR(data.invested)} • Stock: ${data.remQty}/${data.totalQty} pcs left</p>
-            <p class="text-xs text-emerald-700 font-medium mt-0.5">Full Sellout Est. Profit: ${fmtSmartINR(data.estProfit)}</p>
-          </div>
-          <div class="text-right shrink-0">
-            <p class="text-sm font-bold text-slate-900">${fmtSmartINR(data.collected)}</p>
-            <p class="text-[11px] text-slate-500">Collected</p>
-          </div>
-        </div>
-      `).join('');
+      const catEntries = Object.entries(categories).sort((a, b) => (b[1].collected - a[1].collected));
+      const topCatEl = document.getElementById('topCategoryBadge');
+      if (topCatEl) {
+        if (catEntries.length > 0 && catEntries[0][1].collected > 0) {
+          topCatEl.textContent = `Top: ${catEntries[0][0]}`;
+          topCatEl.classList.remove('hidden');
+        } else {
+          topCatEl.classList.add('hidden');
+        }
+      }
 
+      document.getElementById('categoryBreakdownContainer').innerHTML = catEntries.map(([cat, data], idx) => {
+        const soldFromStock = Math.max(data.soldPcs, data.totalQty - data.remQty);
+        const sellThroughPct = data.totalQty > 0 ? Math.min(100, Math.round((soldFromStock / data.totalQty) * 100)) : 0;
+        const recoveryPct = data.invested > 0 ? Math.round((data.collected / data.invested) * 100) : 0;
+        const marginPct = data.collected > 0 ? Math.round((data.trackedProfit / data.collected) * 100) : 0;
+        const avgProfitPc = soldFromStock > 0 && data.trackedProfit > 0 ? data.trackedProfit / soldFromStock : 0;
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-bold text-slate-900 truncate">${cat}</p>
+                  ${idx === 0 && data.collected > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-[10px] font-bold">#1</span>` : ''}
+                  <span class="px-1.5 py-0.5 rounded-md bg-slate-200/70 text-slate-700 text-[10px] font-semibold">${recoveryPct}% recovered</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">Invested ${fmtSmartINR(data.invested)} • ${data.remQty}/${data.totalQty} pcs left (Est. ${fmtSmartINR(data.remValue)})</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-bold text-slate-900">${fmtSmartINR(data.collected)}</p>
+                <p class="text-[11px] font-semibold ${data.trackedProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${data.trackedProfit > 0 ? `+${fmtSmartINR(data.trackedProfit)} (${marginPct}%)` : `Est. +${fmtSmartINR(data.estProfit)}`}
+                </p>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[11px] text-slate-600">
+                <span>Sell-Through: <strong>${soldFromStock}/${data.totalQty} pcs (${sellThroughPct}%)</strong></span>
+                ${avgProfitPc > 0 ? `<span class="text-emerald-700 font-semibold">Avg +${fmtINR(avgProfitPc, 0)}/pc</span>` : `<span class="text-slate-400">Target profit: ${fmtSmartINR(data.estProfit)}</span>`}
+              </div>
+              <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:${sellThroughPct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderRoadsideInsights();
       renderCharts(m);
+    }
+
+    function renderRoadsideInsights() {
+      const spotEl = document.getElementById('spotPerformanceList');
+      const insEl = document.getElementById('roadsideInsightsList');
+      if (spotEl) {
+        const spots = {};
+        (state.entries || []).forEach(e => {
+          const sp = (e.spot || '').trim();
+          if (!sp) return;
+          if (!spots[sp]) spots[sp] = { name: sp, rev: 0, profit: 0, opex: 0, pcs: 0 };
+          spots[sp].rev += (Number(e.amount) || 0) + (Number(e.saleemSoldAmount) || 0);
+          spots[sp].profit += Number(e.profit) || 0;
+          spots[sp].pcs += Number(e.pieces) || 0;
+        });
+        (state.expenses || []).forEach(x => {
+          const sp = (x.spot || '').trim();
+          if (!sp) return;
+          if (!spots[sp]) spots[sp] = { name: sp, rev: 0, profit: 0, opex: 0, pcs: 0 };
+          spots[sp].opex += Number(x.amount) || 0;
+        });
+        const list = Object.values(spots).sort((a, b) => (b.profit - b.opex) - (a.profit - a.opex));
+        spotEl.innerHTML = list.length === 0
+          ? `<p class="text-xs text-slate-400 py-2">Tag a Spot / Market on Sales, Day Close, or OpEx to compare roadside locations.</p>`
+          : list.map(s => {
+            const net = s.profit - s.opex;
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-800 truncate">${s.name}</p>
+                  <p class="text-[11px] text-slate-500">Sales ${fmtSmartINR(s.rev)} • ${s.pcs} pcs${s.opex > 0 ? ` • OpEx -${fmtSmartINR(s.opex)}` : ''}</p>
+                </div>
+                <span class="font-bold shrink-0 ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${net >= 0 ? '+' : ''}${fmtSmartINR(net)}</span>
+              </div>
+            `;
+          }).join('');
+      }
+
+      if (insEl) {
+        const tiers = [
+          { label: 'Under ₹200', min: 0, max: 199.99, pcs: 0, rev: 0 },
+          { label: '₹200 – ₹349', min: 200, max: 349.99, pcs: 0, rev: 0 },
+          { label: '₹350 – ₹499', min: 350, max: 499.99, pcs: 0, rev: 0 },
+          { label: '₹500+', min: 500, max: Infinity, pcs: 0, rev: 0 }
+        ];
+        const movers = {};
+        (state.entries || []).forEach(e => {
+          const pcs = Number(e.pieces) || 0;
+          if (pcs <= 0) return;
+          const total = (Number(e.amount) || 0) + (Number(e.saleemSoldAmount) || 0);
+          const unitP = Number(e.unitPrice) || (pcs > 0 ? total / pcs : 0);
+          const tier = tiers.find(t => unitP >= t.min && unitP <= t.max);
+          if (tier) {
+            tier.pcs += pcs;
+            tier.rev += total;
+          }
+          if (e.itemName) {
+            const k = e.itemName;
+            if (!movers[k]) movers[k] = { name: k, pcs: 0, profit: 0 };
+            movers[k].pcs += pcs;
+            movers[k].profit += Number(e.profit) || 0;
+          }
+        });
+        const maxTierPcs = Math.max(1, ...tiers.map(t => t.pcs));
+        const activeTiers = tiers.filter(t => t.pcs > 0);
+        const topMovers = Object.values(movers).sort((a, b) => b.pcs - a.pcs).slice(0, 4);
+
+        if (activeTiers.length === 0 && topMovers.length === 0) {
+          insEl.innerHTML = `<p class="text-xs text-slate-400 py-2">Record item-linked sales or Day Close tallies to see best-selling price points.</p>`;
+        } else {
+          insEl.innerHTML = `
+            <div class="space-y-1.5">
+              <p class="text-[11px] font-bold uppercase text-slate-400">By Price Point</p>
+              ${activeTiers.map(t => `
+                <div class="space-y-0.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="font-semibold text-slate-700">${t.label}</span>
+                    <span class="text-slate-600">${t.pcs} pcs • <strong>${fmtSmartINR(t.rev)}</strong></span>
+                  </div>
+                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-indigo-500 rounded-full" style="width:${Math.round((t.pcs / maxTierPcs) * 100)}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${topMovers.length > 0 ? `
+              <div class="pt-2 border-t border-slate-100 space-y-1">
+                <p class="text-[11px] font-bold uppercase text-slate-400">Fastest Movers</p>
+                ${topMovers.map(mv => `
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-medium text-slate-800 truncate">${mv.name}</span>
+                    <span class="text-slate-600 shrink-0">${mv.pcs} pcs • <strong class="text-emerald-600">+${fmtSmartINR(mv.profit)}</strong></span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          `;
+        }
+      }
     }
 
     function renderCharts(m) {
@@ -2066,7 +2438,8 @@
               partnerSub > 0 ? `<span class="px-2 py-0.5 rounded-full ${totalDue > 0 ? 'bg-amber-50 text-amber-700' : 'bg-indigo-50 text-indigo-700'} text-[10px] font-semibold">${pLabel} ${fmtSmartINR(partnerSub)}${totalDue > 0 ? ' (Due)' : ''}</span>` : ''
             ].filter(Boolean).join('');
 
-            const subLine = `${item.date} • ${payMode}${totalPcs > 0 ? ` • ${totalPcs} pcs` : ''}${uniqItemNames.length > 0 ? ` • ${uniqItemNames.slice(0, 2).join(', ')}${uniqItemNames.length > 2 ? ` +${uniqItemNames.length - 2}` : ''}` : ''}`;
+            const spotTag = grpItems.find(x => x.spot)?.spot || '';
+            const subLine = `${item.date} • ${payMode}${spotTag ? ` • 📍 ${spotTag}` : ''}${totalPcs > 0 ? ` • ${totalPcs} pcs` : ''}${uniqItemNames.length > 0 ? ` • ${uniqItemNames.slice(0, 2).join(', ')}${uniqItemNames.length > 2 ? ` +${uniqItemNames.length - 2}` : ''}` : ''}`;
 
             const detailRows = grpItems.map(sub => {
               const sLabel = sub.paidToOwner ? 'Owner' : resolveEntryPartner(sub).name;
@@ -2164,7 +2537,7 @@
                   <p class="text-sm font-bold text-slate-900 truncate">${e.title}</p>
                   ${badge}
                 </div>
-                <p class="text-xs text-slate-500">${e.date} • ${e.paymentMode}${itemInfo}</p>
+                <p class="text-xs text-slate-500">${e.date} • ${e.paymentMode}${e.spot ? ` • 📍 ${e.spot}` : ''}${itemInfo}</p>
                 <div class="flex items-center gap-2">
                   ${profitLine}
                   ${e.note ? `<span class="text-[11px] text-slate-400">${e.note}</span>` : ''}
@@ -2236,6 +2609,10 @@
           cardsGrid.innerHTML = balances.map(p => {
             const balLabel = p.net >= 0 ? `${fmtSmartINR(p.net)} advance` : `${fmtSmartINR(Math.abs(p.net))} due`;
             const balCls = p.net >= 0 ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700';
+            const commLine = p.earnedCommission > 0 ? `<span class="text-[11px] font-semibold text-emerald-700">Comm: ${fmtSmartINR(p.earnedCommission)} (${p.piecesSold} pcs)</span>` : '';
+            const bhattaBtn = p.active && p.dailyBhatta > 0
+              ? `<button type="button" data-pay-bhatta="${p.id}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">Bhatta ₹${p.dailyBhatta}</button>`
+              : '';
             const handoverBtn = p.active
               ? `<button type="button" data-handover-partner="${p.id}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">+ Handover</button>`
               : `<span class="text-[10px] font-medium text-slate-400">Legacy / Unassigned</span>`;
@@ -2245,15 +2622,49 @@
                   <p class="text-sm font-bold text-slate-900 truncate">${p.name}</p>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${balCls}">${balLabel}</span>
                 </div>
-                <div class="flex items-center justify-between text-xs text-slate-500">
+                <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
                   <span>Sold ${fmtSmartINR(p.sold)} • Handed ${fmtSmartINR(p.handed)}</span>
-                  ${handoverBtn}
+                  <div class="flex items-center gap-1.5 shrink-0">${bhattaBtn}${handoverBtn}</div>
                 </div>
+                ${commLine ? `<div>${commLine}</div>` : ''}
               </div>
             `;
           }).join('');
         } else {
           cardsGrid.classList.add('hidden');
+        }
+      }
+
+      const openIssues = (state.partnerIssues || []).filter(x => x.status === 'open');
+      const openSec = document.getElementById('openIssuesSection');
+      if (openSec) {
+        if (openIssues.length > 0) {
+          openSec.classList.remove('hidden');
+          const totalOutPcs = openIssues.reduce((s, iss) => s + (iss.items || []).reduce((a, it) => a + (Number(it.issuedQty) || 0), 0), 0);
+          document.getElementById('openIssuesBadge').textContent = `${totalOutPcs} pcs out`;
+          document.getElementById('openIssuesList').innerHTML = openIssues.map(iss => {
+            const pcs = (iss.items || []).reduce((a, it) => a + (Number(it.issuedQty) || 0), 0);
+            const est = (iss.items || []).reduce((a, it) => a + ((Number(it.issuedQty) || 0) * (Number(it.sellPrice) || 0)), 0);
+            const itemSummary = (iss.items || []).map(it => `${it.itemName} (${it.issuedQty})`).join(', ');
+            return `
+              <div class="bg-white rounded-xl p-3 border border-amber-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-xs font-bold text-slate-900 truncate">${iss.partnerName || 'TBD'}</p>
+                    ${iss.spot ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-semibold">📍 ${iss.spot}</span>` : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 truncate">${iss.date} • ${pcs} pcs (Est. ${fmtSmartINR(est)})</p>
+                  <p class="text-[10px] text-slate-400 truncate">${itemSummary}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-settle-issue="${iss.id}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Settle</button>
+                  <button type="button" data-cancel-issue="${iss.id}" class="px-2 py-1.5 rounded-xl text-slate-400 hover:text-rose-600 text-[11px]">Cancel</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          openSec.classList.add('hidden');
         }
       }
 
@@ -2538,7 +2949,7 @@
 
     // Modal helpers
     function closeAllModals() {
-      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal', 'assetModal', 'recoverAssetModal', 'expenseModal', 'staffModal'].forEach(id => {
+      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal', 'assetModal', 'recoverAssetModal', 'expenseModal', 'staffModal', 'issueStockModal', 'settleIssueModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -2712,8 +3123,13 @@
         document.getElementById('expenseDate').value = DEFAULT_TODAY;
         document.getElementById('expenseAmount').value = '';
         document.getElementById('expenseMode').value = 'Cash';
+        document.getElementById('expenseSpot').value = '';
         document.getElementById('expenseNotes').value = '';
+        renderSpotChips('expenseSpotChips', 'expenseSpot');
         document.getElementById('expenseModal').classList.remove('hidden');
+      } else if (type === 'issuestock') {
+        initIssueStockModal();
+        document.getElementById('issueStockModal').classList.remove('hidden');
       } else if (type === 'dayclose') {
         initDayCloseModal();
         document.getElementById('dayCloseModal').classList.remove('hidden');
@@ -2757,6 +3173,10 @@
       noteInp.classList.add('hidden');
       document.getElementById('btnToggleSaleNote').classList.remove('hidden');
 
+      posBargainDiscount = 0;
+      const saleSpotEl = document.getElementById('saleSpot');
+      if (saleSpotEl) saleSpotEl.value = '';
+      renderSpotChips('saleSpotChips', 'saleSpot');
       populatePartnerSelect(document.getElementById('salePartnerSelect'));
       updatePosPills();
       renderPosGrid();
@@ -2865,17 +3285,29 @@
 
       const saveBtn = document.getElementById('btnPosSave');
       const warnEl = document.getElementById('posLossWarning');
+      const bargainBar = document.getElementById('posBargainBar');
+      const resetDiscBtn = document.getElementById('btnResetPosDisc');
 
       if (count === 0) {
+        posBargainDiscount = 0;
+        if (bargainBar) bargainBar.classList.add('hidden');
         saveBtn.disabled = true;
         saveBtn.textContent = 'Tap an item above to start';
         warnEl.classList.add('hidden');
       } else {
+        if (bargainBar) bargainBar.classList.remove('hidden');
+        const effDisc = Math.min(total, posBargainDiscount);
+        const netTotal = Math.max(0, total - effDisc);
+        const netProfit = profit - effDisc;
+        if (resetDiscBtn) resetDiscBtn.classList.toggle('hidden', effDisc <= 0);
         saveBtn.disabled = false;
-        const sign = profit >= 0 ? '+' : '';
-        saveBtn.textContent = `Save Sale • ${fmtSmartINR(total)} (${sign}${fmtSmartINR(profit)} profit)`;
-        if (minUnitMargin < 0) {
-          warnEl.textContent = `Heads up: Selling below landed cost (${fmtINR(minUnitMargin, 2)}/pc)`;
+        const sign = netProfit >= 0 ? '+' : '';
+        const discLabel = effDisc > 0 ? ` (-₹${effDisc} off)` : '';
+        saveBtn.textContent = `Save Sale • ${fmtSmartINR(netTotal)}${discLabel} (${sign}${fmtSmartINR(netProfit)} profit)`;
+        if (minUnitMargin < 0 || netProfit < 0) {
+          warnEl.textContent = netProfit < 0
+            ? `Heads up: Total profit is negative (${fmtINR(netProfit, 2)}) after bargain`
+            : `Heads up: Selling below landed cost (${fmtINR(minUnitMargin, 2)}/pc)`;
           warnEl.classList.remove('hidden');
         } else {
           warnEl.classList.add('hidden');
@@ -2991,6 +3423,19 @@
       });
     });
 
+    document.getElementById('posBargainBar').addEventListener('click', e => {
+      const discBtn = e.target.closest('[data-pos-disc]');
+      if (discBtn) {
+        posBargainDiscount += Number(discBtn.dataset.posDisc) || 0;
+        updatePosCheckoutBar();
+        return;
+      }
+      if (e.target.closest('#btnResetPosDisc')) {
+        posBargainDiscount = 0;
+        updatePosCheckoutBar();
+      }
+    });
+
     document.getElementById('saleForm').addEventListener('submit', e => {
       e.preventDefault();
       const lines = Object.values(posCart).filter(x => x && x.qty > 0);
@@ -3000,10 +3445,15 @@
       const mode = posPayMode;
       const receivedBy = posHolder;
       const note = document.getElementById('saleNote').value.trim();
+      const spot = rememberSpot(document.getElementById('saleSpot')?.value || '');
       const createdIds = [];
+      const grossTotal = lines.reduce((s, l) => s + (l.qty * l.price), 0);
+      const totalDiscount = Math.min(grossTotal, posBargainDiscount);
+      let allocatedDisc = 0;
       let totalBill = 0;
 
-      for (const line of lines) {
+      for (let idx = 0; idx < lines.length; idx++) {
+        const line = lines[idx];
         const batch = state.batches.find(b => b.id === line.batchId);
         const item = batch && batch.items.find(i => i.id === line.itemId);
         if (!item) continue;
@@ -3014,8 +3464,18 @@
           return;
         }
         item.remainingQty -= deductQty;
-        const lineTotal = deductQty * line.price;
-        const lineProfit = deductQty * (line.price - item.landedCost);
+        const rawTotal = deductQty * line.price;
+        let lineDisc = 0;
+        if (totalDiscount > 0) {
+          if (idx === lines.length - 1) {
+            lineDisc = Number((totalDiscount - allocatedDisc).toFixed(2));
+          } else {
+            lineDisc = Number((totalDiscount * (grossTotal > 0 ? rawTotal / grossTotal : 0)).toFixed(2));
+            allocatedDisc += lineDisc;
+          }
+        }
+        const lineTotal = Math.max(0, Number((rawTotal - lineDisc).toFixed(2)));
+        const lineProfit = lineTotal - (deductQty * item.landedCost);
         totalBill += lineTotal;
 
         const pSel = receivedBy === 'owner'
@@ -3042,12 +3502,13 @@
           partnerName: pSel.partnerName,
           fromSale: true,
           saleemSoldAmount: receivedBy === 'saleem_pending' ? lineTotal : 0,
+          spot,
           batchId: batch.id,
           batchName: batch.name,
           itemId: item.id,
           itemName: item.name,
           pieces: deductQty,
-          unitPrice: line.price,
+          unitPrice: deductQty > 0 ? Number((lineTotal / deductQty).toFixed(2)) : line.price,
           profit: Number(lineProfit.toFixed(2))
         });
       }
@@ -3090,6 +3551,9 @@
       document.getElementById('dayCloseOwnerAmt').value = '';
       document.getElementById('dayClosePartnerAmt').value = '0';
       document.getElementById('dcPartnerHanded').checked = false;
+      const dcSpotEl = document.getElementById('dayCloseSpot');
+      if (dcSpotEl) dcSpotEl.value = '';
+      renderSpotChips('dayCloseSpotChips', 'dayCloseSpot');
       populatePartnerSelect(document.getElementById('dayClosePartnerSelect'));
       document.getElementById('dcPartnerOptions').classList.add('hidden');
 
@@ -3282,6 +3746,7 @@
       const partnerAmt = Math.max(0, Number(document.getElementById('dayClosePartnerAmt').value) || 0);
       const partnerHanded = document.getElementById('dcPartnerHanded').checked;
       const noteText = document.getElementById('dayCloseNote').value.trim();
+      const spot = rememberSpot(document.getElementById('dayCloseSpot')?.value || '');
       const pSel = partnerAmt > 0
         ? resolvePartnerSelectValue(document.getElementById('dayClosePartnerSelect'))
         : { partnerId: null, partnerName: 'TBD' };
@@ -3326,7 +3791,7 @@
           const id1 = 'ent-' + Date.now() + '-o';
           createdIds.push(id1);
           state.entries.unshift({
-            id: id1, dayCloseId, date, title: noteText || 'Day Close (Owner)', note: 'End-of-day tally', fromDayClose: true,
+            id: id1, dayCloseId, date, title: noteText || 'Day Close (Owner)', note: 'End-of-day tally', fromDayClose: true, spot,
             paymentMode: dcPayMode, amount: ownerAmt, paidToOwner: true, fromSale: true,
             saleemSoldAmount: 0, batchId: null, batchName: null, itemId: null, itemName: null,
             pieces: 0, unitPrice: 0, profit: 0
@@ -3336,7 +3801,7 @@
           const id2 = 'ent-' + Date.now() + '-p';
           createdIds.push(id2);
           state.entries.unshift({
-            id: id2, dayCloseId, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally', fromDayClose: true,
+            id: id2, dayCloseId, date, title: noteText || `Day Close (${pName})`, note: 'End-of-day tally', fromDayClose: true, spot,
             paymentMode: dcPayMode, amount: partnerHanded ? partnerAmt : 0, paidToOwner: false,
             partnerId: pSel.partnerId, partnerName: pName, fromSale: true,
             saleemSoldAmount: partnerHanded ? 0 : partnerAmt, batchId: null, batchName: null, itemId: null, itemName: null,
@@ -3373,7 +3838,7 @@
             const idO = 'ent-' + Date.now() + '-' + idx + 'o';
             createdIds.push(idO);
             state.entries.unshift({
-              id: idO, dayCloseId, date, title: `${baseTitle} (Owner)`, note: 'End-of-day stock tally', fromDayClose: true,
+              id: idO, dayCloseId, date, title: `${baseTitle} (Owner)`, note: 'End-of-day stock tally', fromDayClose: true, spot,
               paymentMode: dcPayMode, amount: oAmt, paidToOwner: true, fromSale: true, saleemSoldAmount: 0,
               batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
               pieces: oPcs, unitPrice: oPcs > 0 ? Number((oAmt / oPcs).toFixed(2)) : 0,
@@ -3383,7 +3848,7 @@
             const idP = 'ent-' + Date.now() + '-' + idx + 'p';
             createdIds.push(idP);
             state.entries.unshift({
-              id: idP, dayCloseId, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
+              id: idP, dayCloseId, date, title: `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true, spot,
               paymentMode: dcPayMode, amount: partnerHanded ? pAmt : 0, paidToOwner: false,
               partnerId: pSel.partnerId, partnerName: pName, fromSale: true,
               saleemSoldAmount: partnerHanded ? 0 : pAmt,
@@ -3396,7 +3861,7 @@
             const entId = 'ent-' + Date.now() + '-' + idx;
             createdIds.push(entId);
             state.entries.unshift({
-              id: entId, dayCloseId, date, title: isOwnerOnly ? baseTitle : `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true,
+              id: entId, dayCloseId, date, title: isOwnerOnly ? baseTitle : `${baseTitle} (${pName})`, note: 'End-of-day stock tally', fromDayClose: true, spot,
               paymentMode: dcPayMode,
               amount: (isOwnerOnly || partnerHanded) ? lineTotal : 0,
               paidToOwner: isOwnerOnly,
@@ -3851,13 +4316,14 @@
       const date = document.getElementById('expenseDate').value || DEFAULT_TODAY;
       const amount = Math.max(0, Number(document.getElementById('expenseAmount').value) || 0);
       const paymentMode = document.getElementById('expenseMode').value;
+      const spot = rememberSpot(document.getElementById('expenseSpot')?.value || '');
       const notes = document.getElementById('expenseNotes').value.trim();
       if (!title || amount <= 0) return;
 
       if (!Array.isArray(state.expenses)) state.expenses = [];
       state.expenses.unshift({
         id: 'exp-' + Date.now(),
-        title, category, date, amount, paymentMode, notes
+        title, category, date, amount, paymentMode, spot, notes
       });
       saveState();
       renderAll();
@@ -4205,7 +4671,342 @@
       document.getElementById('editEntryPartnerRow').classList.toggle('hidden', e.target.value === 'owner');
     });
 
+    function initIssueStockModal() {
+      issueCounts = {};
+      document.getElementById('issueDate').value = DEFAULT_TODAY;
+      document.getElementById('issueSpot').value = '';
+      document.getElementById('issueErrMsg').classList.add('hidden');
+      renderSpotChips('issueSpotChips', 'issueSpot');
+      populatePartnerSelect(document.getElementById('issuePartnerSelect'));
+      renderIssueItemsList();
+    }
+
+    function updateIssueSummary() {
+      const items = getAllAvailableItems().filter(i => i.remainingQty > 0);
+      let totalPcs = 0;
+      let totalVal = 0;
+      items.forEach(it => {
+        const q = issueCounts[`${it.batchId}::${it.id}`] || 0;
+        totalPcs += q;
+        totalVal += q * it.sellPrice;
+      });
+      document.getElementById('issueSummaryPcs').textContent = `${totalPcs} pcs selected`;
+      document.getElementById('issueSummaryVal').textContent = `Est. value ${fmtSmartINR(totalVal)}`;
+    }
+
+    function renderIssueItemsList() {
+      const items = getAllAvailableItems().filter(i => i.remainingQty > 0);
+      const container = document.getElementById('issueItemsList');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="bg-slate-50 rounded-2xl p-5 text-center text-xs text-slate-500">No stock available to issue.</div>`;
+      } else {
+        container.innerHTML = items.map(it => {
+          const key = `${it.batchId}::${it.id}`;
+          const qty = issueCounts[key] || 0;
+          return `
+            <div class="rounded-2xl p-3 border ${qty > 0 ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200 bg-white'} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-slate-900 truncate">${it.name}</p>
+                <p class="text-[11px] text-slate-500">${it.batchName} • ${it.remainingQty} left • ${fmtSmartINR(it.sellPrice)}/pc</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-iss-dec="${key}" aria-label="Decrease ${it.name}" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                <input type="number" min="0" max="${it.remainingQty}" value="${qty}" data-iss-input="${key}" aria-label="Issue quantity for ${it.name}" class="w-12 h-8 rounded-xl border border-slate-200 bg-white text-center text-xs font-bold" />
+                <button type="button" data-iss-inc="${key}" aria-label="Increase ${it.name}" class="w-8 h-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold">+</button>
+                <button type="button" data-iss-add5="${key}" class="px-2 h-8 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold">+5</button>
+                <button type="button" data-iss-all="${key}" class="px-2 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">All</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      updateIssueSummary();
+    }
+
+    document.getElementById('issueItemsList').addEventListener('click', e => {
+      const dec = e.target.closest('[data-iss-dec]');
+      const inc = e.target.closest('[data-iss-inc]');
+      const add5 = e.target.closest('[data-iss-add5]');
+      const allBtn = e.target.closest('[data-iss-all]');
+      if (!dec && !inc && !add5 && !allBtn) return;
+      const key = (dec || inc || add5 || allBtn).dataset[dec ? 'issDec' : (inc ? 'issInc' : (add5 ? 'issAdd5' : 'issAll'))];
+      const [bId, iId] = key.split('::');
+      const item = (state.batches.find(b => b.id === bId)?.items || []).find(i => i.id === iId);
+      if (!item) return;
+      const cur = issueCounts[key] || 0;
+      if (dec) issueCounts[key] = Math.max(0, cur - 1);
+      else if (inc) issueCounts[key] = Math.min(item.remainingQty, cur + 1);
+      else if (add5) issueCounts[key] = Math.min(item.remainingQty, cur + 5);
+      else if (allBtn) issueCounts[key] = cur >= item.remainingQty ? 0 : item.remainingQty;
+      renderIssueItemsList();
+    });
+
+    document.getElementById('issueItemsList').addEventListener('input', e => {
+      const inp = e.target.closest('[data-iss-input]');
+      if (!inp) return;
+      const key = inp.dataset.issInput;
+      const [bId, iId] = key.split('::');
+      const item = (state.batches.find(b => b.id === bId)?.items || []).find(i => i.id === iId);
+      if (!item) return;
+      const val = Math.min(item.remainingQty, Math.max(0, Number(inp.value) || 0));
+      issueCounts[key] = val;
+      const card = inp.closest('.rounded-2xl');
+      if (card) {
+        card.classList.toggle('border-amber-400', val > 0);
+        card.classList.toggle('bg-amber-50/40', val > 0);
+        card.classList.toggle('border-slate-200', val === 0);
+        card.classList.toggle('bg-white', val === 0);
+      }
+      updateIssueSummary();
+    });
+
+    document.getElementById('issueStockForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const errEl = document.getElementById('issueErrMsg');
+      errEl.classList.add('hidden');
+      const pSel = resolvePartnerSelectValue(document.getElementById('issuePartnerSelect'));
+      if (!pSel.partnerId && getActivePartners().length === 0) {
+        // Still allow issuing under TBD if no partner added yet
+      }
+      const date = document.getElementById('issueDate').value || DEFAULT_TODAY;
+      const spot = rememberSpot(document.getElementById('issueSpot').value);
+      const issuedItems = [];
+
+      Object.entries(issueCounts).forEach(([key, qty]) => {
+        if (qty <= 0) return;
+        const [bId, iId] = key.split('::');
+        const batch = state.batches.find(b => b.id === bId);
+        const item = batch && batch.items.find(i => i.id === iId);
+        if (!item) return;
+        const take = Math.min(qty, item.remainingQty);
+        if (take <= 0) return;
+        item.remainingQty -= take;
+        issuedItems.push({
+          batchId: batch.id, batchName: batch.name, itemId: item.id, itemName: item.name,
+          issuedQty: take, sellPrice: item.sellPrice, landedCost: item.landedCost
+        });
+      });
+
+      if (issuedItems.length === 0) {
+        errEl.textContent = 'Select at least 1 piece to issue.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (!Array.isArray(state.partnerIssues)) state.partnerIssues = [];
+      state.partnerIssues.unshift({
+        id: 'iss-' + Date.now(),
+        date,
+        partnerId: pSel.partnerId,
+        partnerName: pSel.partnerName || 'TBD',
+        spot,
+        status: 'open',
+        items: issuedItems
+      });
+      saveState();
+      renderAll();
+      closeAllModals();
+      const totalPcs = issuedItems.reduce((s, x) => s + x.issuedQty, 0);
+      showToast(`Issued ${totalPcs} pcs to ${pSel.partnerName || 'TBD'}`);
+    });
+
+    function openSettleIssueModal(issueId) {
+      const iss = (state.partnerIssues || []).find(x => x.id === issueId);
+      if (!iss) return;
+      closeAllModals();
+      settleReturnCounts = {};
+      (iss.items || []).forEach(it => { settleReturnCounts[`${it.batchId}::${it.itemId}`] = 0; });
+      document.getElementById('settleIssueId').value = iss.id;
+      document.getElementById('settleIssueSub').textContent = `${iss.partnerName || 'TBD'}${iss.spot ? ' • ' + iss.spot : ''} (${iss.date})`;
+      document.getElementById('settleSpot').value = iss.spot || '';
+      document.getElementById('settleDate').value = DEFAULT_TODAY;
+      document.getElementById('settleHanded').checked = true;
+      renderSettleItemsList(iss);
+      document.getElementById('settleIssueModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSettleItemsList(iss) {
+      const items = iss.items || [];
+      let totalSold = 0;
+      let totalRet = 0;
+      let expCash = 0;
+      document.getElementById('settleItemsList').innerHTML = items.map(it => {
+        const key = `${it.batchId}::${it.itemId}`;
+        const ret = settleReturnCounts[key] || 0;
+        const sold = Math.max(0, it.issuedQty - ret);
+        totalSold += sold;
+        totalRet += ret;
+        expCash += sold * it.sellPrice;
+        return `
+          <div class="rounded-2xl p-3 border border-slate-200 bg-white flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${it.itemName}</p>
+              <p class="text-[11px] text-slate-500">Issued: ${it.issuedQty} • Sold: <strong class="text-emerald-700">${sold}</strong> • ${fmtSmartINR(it.sellPrice)}/pc</p>
+            </div>
+            <div class="flex flex-col items-end gap-0.5 shrink-0">
+              <span class="text-[10px] font-semibold text-slate-400">Unsold Returned</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-set-dec="${key}" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">-</button>
+                <input type="number" min="0" max="${it.issuedQty}" value="${ret}" data-set-input="${key}" aria-label="Unsold returned for ${it.itemName}" class="w-11 h-8 rounded-xl border border-slate-200 bg-white text-center text-xs font-bold" />
+                <button type="button" data-set-inc="${key}" class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold">+</button>
+                <button type="button" data-set-add5="${key}" class="px-2 h-8 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold">+5</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('settleSoldSummary').textContent = `Sold: ${totalSold} pcs • Returned: ${totalRet} pcs`;
+      document.getElementById('settleExpectedLabel').textContent = `Expected: ${fmtSmartINR(expCash)}`;
+      document.getElementById('settleCollected').value = expCash;
+    }
+
+    document.getElementById('settleItemsList').addEventListener('click', e => {
+      const dec = e.target.closest('[data-set-dec]');
+      const inc = e.target.closest('[data-set-inc]');
+      const add5 = e.target.closest('[data-set-add5]');
+      if (!dec && !inc && !add5) return;
+      const iss = (state.partnerIssues || []).find(x => x.id === document.getElementById('settleIssueId').value);
+      if (!iss) return;
+      const key = (dec || inc || add5).dataset[dec ? 'setDec' : (inc ? 'setInc' : 'setAdd5')];
+      const it = (iss.items || []).find(x => `${x.batchId}::${x.itemId}` === key);
+      if (!it) return;
+      const cur = settleReturnCounts[key] || 0;
+      if (dec) settleReturnCounts[key] = Math.max(0, cur - 1);
+      else if (inc) settleReturnCounts[key] = Math.min(it.issuedQty, cur + 1);
+      else settleReturnCounts[key] = Math.min(it.issuedQty, cur + 5);
+      renderSettleItemsList(iss);
+    });
+
+    document.getElementById('settleItemsList').addEventListener('input', e => {
+      const inp = e.target.closest('[data-set-input]');
+      if (!inp) return;
+      const iss = (state.partnerIssues || []).find(x => x.id === document.getElementById('settleIssueId').value);
+      if (!iss) return;
+      const key = inp.dataset.setInput;
+      const it = (iss.items || []).find(x => `${x.batchId}::${x.itemId}` === key);
+      if (!it) return;
+      const ret = Math.min(it.issuedQty, Math.max(0, Number(inp.value) || 0));
+      settleReturnCounts[key] = ret;
+      let totalSold = 0, totalRet = 0, expCash = 0;
+      (iss.items || []).forEach(x => {
+        const r = settleReturnCounts[`${x.batchId}::${x.itemId}`] || 0;
+        const s = Math.max(0, x.issuedQty - r);
+        totalSold += s; totalRet += r; expCash += s * x.sellPrice;
+      });
+      document.getElementById('settleSoldSummary').textContent = `Sold: ${totalSold} pcs • Returned: ${totalRet} pcs`;
+      document.getElementById('settleExpectedLabel').textContent = `Expected: ${fmtSmartINR(expCash)}`;
+      document.getElementById('settleCollected').value = expCash;
+    });
+
+    document.getElementById('settleIssueForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const iss = (state.partnerIssues || []).find(x => x.id === document.getElementById('settleIssueId').value);
+      if (!iss) return;
+      const date = document.getElementById('settleDate').value || DEFAULT_TODAY;
+      const collected = Math.max(0, Number(document.getElementById('settleCollected').value) || 0);
+      const mode = document.getElementById('settleMode').value;
+      const handed = document.getElementById('settleHanded').checked;
+      const spot = rememberSpot(document.getElementById('settleSpot').value);
+      const dayCloseId = 'dc-' + Date.now();
+
+      const soldLines = [];
+      let totalExpected = 0;
+      (iss.items || []).forEach(it => {
+        const key = `${it.batchId}::${it.itemId}`;
+        const ret = Math.min(it.issuedQty, Math.max(0, settleReturnCounts[key] || 0));
+        const sold = Math.max(0, it.issuedQty - ret);
+        if (ret > 0) {
+          const batch = state.batches.find(b => b.id === it.batchId);
+          const item = batch && batch.items.find(i => i.id === it.itemId);
+          if (item) item.remainingQty = Math.min(item.qty, item.remainingQty + ret);
+        }
+        if (sold > 0) {
+          const exp = sold * it.sellPrice;
+          totalExpected += exp;
+          soldLines.push({ ...it, sold, exp });
+        }
+      });
+
+      let allocated = 0;
+      soldLines.forEach((line, idx) => {
+        const lineAmt = idx === soldLines.length - 1
+          ? Number((collected - allocated).toFixed(2))
+          : Number((collected * (totalExpected > 0 ? line.exp / totalExpected : 1 / soldLines.length)).toFixed(2));
+        allocated += lineAmt;
+        const lineProfit = lineAmt - (line.sold * line.landedCost);
+        state.entries.unshift({
+          id: 'ent-' + Date.now() + '-' + idx,
+          dayCloseId,
+          date,
+          title: `Day Close (${line.itemName})`,
+          note: 'End-of-day stock tally',
+          fromDayClose: true,
+          spot,
+          paymentMode: mode,
+          amount: handed ? lineAmt : 0,
+          paidToOwner: false,
+          partnerId: iss.partnerId,
+          partnerName: iss.partnerName || 'TBD',
+          fromSale: true,
+          saleemSoldAmount: handed ? 0 : lineAmt,
+          batchId: line.batchId,
+          batchName: line.batchName,
+          itemId: line.itemId,
+          itemName: line.itemName,
+          pieces: line.sold,
+          unitPrice: line.sold > 0 ? Number((lineAmt / line.sold).toFixed(2)) : 0,
+          profit: Number(lineProfit.toFixed(2))
+        });
+      });
+
+      iss.status = 'settled';
+      iss.settledDate = date;
+      iss.collectedTotal = collected;
+      saveState();
+      renderAll();
+      closeAllModals();
+      showToast(`Settled ${iss.partnerName || 'TBD'} • ${fmtSmartINR(collected)}`);
+    });
+
+    document.getElementById('openIssuesList').addEventListener('click', e => {
+      const settleBtn = e.target.closest('[data-settle-issue]');
+      if (settleBtn) {
+        openSettleIssueModal(settleBtn.dataset.settleIssue);
+        return;
+      }
+      const cancelBtn = e.target.closest('[data-cancel-issue]');
+      if (cancelBtn) {
+        const id = cancelBtn.dataset.cancelIssue;
+        askConfirm('Cancel Stock Issue?', 'Return all issued pieces back to main stock?', () => {
+          const iss = (state.partnerIssues || []).find(x => x.id === id);
+          if (iss) {
+            (iss.items || []).forEach(it => {
+              const batch = state.batches.find(b => b.id === it.batchId);
+              const item = batch && batch.items.find(i => i.id === it.itemId);
+              if (item) item.remainingQty = Math.min(item.qty, item.remainingQty + (Number(it.issuedQty) || 0));
+            });
+            state.partnerIssues = state.partnerIssues.filter(x => x.id !== id);
+            saveState();
+            renderAll();
+            showToast('Stock returned to main inventory');
+          }
+        });
+      }
+    });
+
     document.getElementById('partnerCardsGrid').addEventListener('click', e => {
+      const bhattaBtn = e.target.closest('[data-pay-bhatta]');
+      if (bhattaBtn) {
+        const pId = bhattaBtn.dataset.payBhatta;
+        const staff = (state.staffMembers || []).find(s => s.id === pId || s.uid === pId);
+        if (!staff) return;
+        openModal('expense');
+        document.getElementById('expenseTitle').value = `${staff.name} Daily Bhatta`;
+        document.getElementById('expenseCategory').value = 'Staff / Transport';
+        document.getElementById('expenseAmount').value = staff.dailyBhatta || '';
+        return;
+      }
       const btn = e.target.closest('[data-handover-partner]');
       if (!btn) return;
       const pId = btn.dataset.handoverPartner;
@@ -4304,6 +5105,8 @@
         setPerm('permSale', true); setPerm('permDayClose', true); setPerm('permReturn', true);
         setPerm('permExpense', true); setPerm('permManageStock', true); setPerm('permEditDelete', true); setPerm('permViewMargins', false);
       }
+      const compBox = document.getElementById('staffPartnerCompBox');
+      if (compBox) compBox.classList.toggle('hidden', preset !== 'partner');
     }
 
     document.getElementById('staffRolePreset').addEventListener('change', e => applyStaffPreset(e.target.value));
@@ -4319,6 +5122,9 @@
       document.getElementById('staffPassword').value = '';
       document.getElementById('staffPassword').required = true;
       document.getElementById('staffPasswordWrap').classList.remove('hidden');
+      document.getElementById('staffCommPerPc').value = '';
+      document.getElementById('staffCommPct').value = '';
+      document.getElementById('staffDailyBhatta').value = '';
       document.getElementById('staffRolePreset').value = 'sales';
       applyStaffPreset('sales');
       document.getElementById('staffFormErr').classList.add('hidden');
@@ -4340,6 +5146,10 @@
         document.getElementById('staffPassword').required = false;
         document.getElementById('staffPasswordWrap').classList.add('hidden');
         document.getElementById('staffRolePreset').value = s.role || 'sales';
+        document.getElementById('staffPartnerCompBox').classList.toggle('hidden', s.role !== 'partner');
+        document.getElementById('staffCommPerPc').value = s.commissionPerPiece || '';
+        document.getElementById('staffCommPct').value = s.commissionPct || '';
+        document.getElementById('staffDailyBhatta').value = s.dailyBhatta || '';
         const p = s.permissions || {};
         document.getElementById('permSale').checked = p.canSale !== false;
         document.getElementById('permDayClose').checked = p.canDayClose !== false;
@@ -4375,6 +5185,9 @@
       const email = document.getElementById('staffEmail').value.trim();
       const password = document.getElementById('staffPassword').value;
       const role = document.getElementById('staffRolePreset').value;
+      const commissionPerPiece = role === 'partner' ? Math.max(0, Number(document.getElementById('staffCommPerPc').value) || 0) : 0;
+      const commissionPct = role === 'partner' ? Math.max(0, Number(document.getElementById('staffCommPct').value) || 0) : 0;
+      const dailyBhatta = role === 'partner' ? Math.max(0, Number(document.getElementById('staffDailyBhatta').value) || 0) : 0;
       const permissions = {
         canSale: document.getElementById('permSale').checked,
         canDayClose: document.getElementById('permDayClose').checked,
@@ -4393,7 +5206,7 @@
         if (editUid) {
           const idx = state.staffMembers.findIndex(x => x.uid === editUid);
           if (idx !== -1) {
-            state.staffMembers[idx] = { ...state.staffMembers[idx], name, role, permissions };
+            state.staffMembers[idx] = { ...state.staffMembers[idx], name, role, permissions, commissionPerPiece, commissionPct, dailyBhatta };
             if (firebaseDb) {
               await firebaseDb.ref('staffUsers/' + editUid).set(state.staffMembers[idx]);
             }
@@ -4412,7 +5225,7 @@
             newUid = cred.user.uid;
             await secAuth.signOut();
           }
-          const staffObj = { uid: newUid, name, email, role, permissions, active: true, createdAt: new Date().toISOString() };
+          const staffObj = { uid: newUid, name, email, role, permissions, commissionPerPiece, commissionPct, dailyBhatta, active: true, createdAt: new Date().toISOString() };
           state.staffMembers.unshift(staffObj);
           if (firebaseDb) {
             await firebaseDb.ref('staffUsers/' + newUid).set(staffObj);
