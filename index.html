@@ -311,18 +311,39 @@
 
     <!-- INVENTORY TAB -->
     <section id="tab-inventory" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
         <div>
-          <h2 class="text-base font-bold text-slate-900">Stock Batches &amp; Remaining Qty</h2>
+          <h2 class="text-base font-bold text-slate-900">Stock &amp; Item Masterlist</h2>
           <p id="inventorySummarySub" class="text-xs text-slate-500">3 batches • 169 / 240 pcs left</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-open-modal="asset" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold">+ Asset</button>
-          <button type="button" data-open-modal="batch" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Batch</button>
+          <button type="button" id="btnOpenItemMaster" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold whitespace-nowrap">Item Masterlist</button>
+          <button type="button" data-open-modal="asset" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold whitespace-nowrap">+ Asset</button>
+          <button type="button" data-open-modal="batch" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">+ Batch</button>
         </div>
       </div>
 
-      <div id="batchesList" class="space-y-3"></div>
+      <!-- Combined Stock Summary Across All Batches -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Combined Stock by Item</h3>
+            <p class="text-[11px] text-slate-500">Total sold &amp; remaining across all batches</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="combinedTotalSold" class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-bold">Sold: 0</span>
+            <span id="combinedTotalLeft" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">Left: 0</span>
+            <span id="combinedStockBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">0 items</span>
+          </div>
+        </div>
+        <div id="combinedStockList" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Batch History -->
+      <div class="space-y-2.5">
+        <h3 class="text-sm font-bold text-slate-800">Stock Batches (History)</h3>
+        <div id="batchesList" class="space-y-3"></div>
+      </div>
 
       <!-- Assets in Holding -->
       <div class="pt-3 border-t border-slate-200 space-y-3">
@@ -697,6 +718,41 @@
     </div>
   </div>
 
+  <!-- ITEM MASTERLIST MODAL -->
+  <div id="itemMasterModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Item Masterlist</h3>
+          <p class="text-[11px] text-slate-500">Maintain standard item names &amp; categories for stock dropdowns</p>
+        </div>
+        <button type="button" aria-label="Close Item Masterlist" class="close-modal p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 overflow-y-auto">
+        <form id="itemMasterForm" class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
+          <input type="hidden" id="masterItemEditId" value="" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="masterItemName" class="block text-[11px] font-semibold text-slate-700 mb-1">Item Name *</label>
+              <input id="masterItemName" type="text" required placeholder="e.g. Cotton Kurti" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label for="masterItemCategory" class="block text-[11px] font-semibold text-slate-700 mb-1">Category</label>
+              <input id="masterItemCategory" type="text" placeholder="e.g. Kurtis, General" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnSaveMasterItem" type="submit" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Add to Masterlist</button>
+            <button id="btnCancelMasterEdit" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancel</button>
+          </div>
+        </form>
+        <div id="itemMasterList" class="divide-y divide-slate-100"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ADD STOCK BATCH MODAL -->
   <div id="batchModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl max-h-[90vh] flex flex-col shadow-xl">
@@ -730,7 +786,12 @@
           <div id="batchItemsContainer" class="space-y-2"></div>
         </div>
 
-        <div id="batchSingleFields" class="grid grid-cols-3 gap-2.5">
+        <div id="batchSingleFields" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name</label>
+            <select id="batchSingleItemSelect" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs bg-white"></select>
+            <input id="batchSingleNewName" type="text" placeholder="Enter new item name" class="hidden mt-1.5 w-full rounded-xl border border-indigo-300 px-2.5 py-1.5 text-xs bg-white" />
+          </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Qty (Pieces)</label>
             <input id="batchQty" type="number" min="1" placeholder="60" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
@@ -2113,32 +2174,48 @@
         </div>
       `).join('');
 
-      // Category Breakdown (Analytical)
+      // Category Breakdown (Analytical — synced with Item Masterlist categories)
+      ensureItemMasterSeeded();
+      const getItemCategory = (it, batch) => {
+        const master = it && (state.itemMaster || []).find(x => (it.masterItemId && x.id === it.masterItemId) || (x.name || '').trim().toLowerCase() === ((it.name || '').trim().toLowerCase()));
+        return (master && master.category) || (it && it.category) || (batch && batch.category) || 'General';
+      };
       const categories = {};
-      state.batches.forEach(b => {
-        const cat = b.category || 'General';
+      const ensureCat = (cat) => {
         if (!categories[cat]) categories[cat] = { invested: 0, totalQty: 0, remQty: 0, remValue: 0, estProfit: 0, collected: 0, trackedProfit: 0, soldPcs: 0 };
-        categories[cat].invested += Number(b.totalCost) || 0;
-        (b.items || []).forEach(it => {
+        return categories[cat];
+      };
+      state.batches.forEach(b => {
+        const items = b.items || [];
+        if (items.length === 0) {
+          ensureCat(b.category || 'General').invested += Number(b.totalCost) || 0;
+          return;
+        }
+        const sumLanded = items.reduce((s, it) => s + ((Number(it.qty) || 0) * (Number(it.landedCost) || 0)), 0);
+        items.forEach(it => {
+          const cat = getItemCategory(it, b);
+          const bucket = ensureCat(cat);
           const q = Number(it.qty) || 0;
           const rem = Number(it.remainingQty) || 0;
           const sell = Number(it.sellPrice) || 0;
           const landed = Number(it.landedCost) || 0;
-          categories[cat].totalQty += q;
-          categories[cat].remQty += rem;
-          categories[cat].remValue += rem * sell;
-          categories[cat].estProfit += q * (sell - landed);
+          const itemInv = sumLanded > 0 ? ((q * landed) / sumLanded) * (Number(b.totalCost) || 0) : ((Number(b.totalCost) || 0) / items.length);
+          bucket.invested += itemInv;
+          bucket.totalQty += q;
+          bucket.remQty += rem;
+          bucket.remValue += rem * sell;
+          bucket.estProfit += q * (sell - landed);
         });
       });
       state.entries.forEach(e => {
         if (e.batchId) {
           const b = state.batches.find(x => x.id === e.batchId);
-          const cat = b ? (b.category || 'General') : 'General';
-          if (categories[cat]) {
-            categories[cat].collected += (Number(e.amount) || 0) + (Number(e.saleemSoldAmount) || 0);
-            categories[cat].trackedProfit += Number(e.profit) || 0;
-            categories[cat].soldPcs += Number(e.pieces) || 0;
-          }
+          const it = b && (b.items || []).find(i => i.id === e.itemId);
+          const cat = getItemCategory(it, b);
+          const bucket = ensureCat(cat);
+          bucket.collected += (Number(e.amount) || 0) + (Number(e.saleemSoldAmount) || 0);
+          bucket.trackedProfit += Number(e.profit) || 0;
+          bucket.soldPcs += Number(e.pieces) || 0;
         }
       });
 
@@ -2714,9 +2791,139 @@
         : '<p class="text-xs text-slate-500 py-2">No partner entries yet.</p>';
     }
 
+    function ensureItemMasterSeeded() {
+      if (!Array.isArray(state.itemMaster)) state.itemMaster = [];
+      const byName = new Map(state.itemMaster.map(x => [(x.name || '').trim().toLowerCase(), x]));
+      (state.batches || []).forEach(b => {
+        const cat = (b.category || 'General').trim() || 'General';
+        (b.items || []).forEach(it => {
+          const nm = (it.name || '').trim();
+          if (!nm) return;
+          let master = it.masterItemId ? state.itemMaster.find(x => x.id === it.masterItemId) : null;
+          if (!master) master = byName.get(nm.toLowerCase());
+          if (!master) {
+            master = {
+              id: 'mi-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              name: nm,
+              category: (it.category || cat).trim() || 'General'
+            };
+            state.itemMaster.push(master);
+            byName.set(nm.toLowerCase(), master);
+          }
+          if (!it.masterItemId) it.masterItemId = master.id;
+          if (!it.category) it.category = master.category;
+        });
+      });
+    }
+
+    function upsertMasterItem(name, category = 'General') {
+      ensureItemMasterSeeded();
+      const cleanName = (name || '').trim();
+      if (!cleanName) return null;
+      const existing = state.itemMaster.find(x => (x.name || '').trim().toLowerCase() === cleanName.toLowerCase());
+      if (existing) return existing;
+      const created = {
+        id: 'mi-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: cleanName,
+        category: (category || 'General').trim() || 'General'
+      };
+      state.itemMaster.push(created);
+      return created;
+    }
+
+    function buildMasterSelectOptions(selectedName = '') {
+      ensureItemMasterSeeded();
+      const sorted = [...state.itemMaster].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      const cleanSel = (selectedName || '').trim();
+      const hasSel = cleanSel && sorted.some(x => (x.name || '').toLowerCase() === cleanSel.toLowerCase());
+      let opts = `<option value="">-- Select Item --</option>`;
+      if (cleanSel && !hasSel) {
+        opts += `<option value="${cleanSel.replace(/"/g, '&quot;')}">${cleanSel}</option>`;
+      }
+      opts += sorted.map(x => `<option value="${(x.name || '').replace(/"/g, '&quot;')}">${x.name} (${x.category || 'General'})</option>`).join('');
+      opts += `<option value="__new__">+ Add New Item...</option>`;
+      return opts;
+    }
+
     function renderInventory() {
+      ensureItemMasterSeeded();
       const m = computeMetrics();
       document.getElementById('inventorySummarySub').textContent = `${state.batches.length} batches • ${m.stockLeft} / ${m.totalQty} pcs left`;
+
+      // Combined Stock by Item across all batches
+      const combinedMap = {};
+      (state.batches || []).forEach(b => {
+        const batchCat = b.category || 'General';
+        (b.items || []).forEach(it => {
+          const nm = (it.name || '').trim() || 'Unnamed Item';
+          const master = (state.itemMaster || []).find(x => (it.masterItemId && x.id === it.masterItemId) || (x.name || '').trim().toLowerCase() === nm.toLowerCase());
+          const key = master ? ('id:' + master.id) : ('name:' + nm.toLowerCase());
+          if (!combinedMap[key]) {
+            combinedMap[key] = {
+              name: master ? master.name : nm,
+              category: master ? (master.category || batchCat) : (it.category || batchCat),
+              qty: 0,
+              rem: 0,
+              batchCount: 0,
+              minSell: Infinity,
+              maxSell: 0,
+              totalLandedCost: 0
+            };
+          }
+          const q = Number(it.qty) || 0;
+          const rem = Number(it.remainingQty) || 0;
+          const sell = Number(it.sellPrice) || 0;
+          const landed = Number(it.landedCost) || 0;
+          combinedMap[key].qty += q;
+          combinedMap[key].rem += rem;
+          combinedMap[key].batchCount += 1;
+          combinedMap[key].totalLandedCost += q * landed;
+          if (sell > 0) {
+            combinedMap[key].minSell = Math.min(combinedMap[key].minSell, sell);
+            combinedMap[key].maxSell = Math.max(combinedMap[key].maxSell, sell);
+          }
+        });
+      });
+
+      const combinedItems = Object.values(combinedMap).sort((a, b) => b.rem - a.rem);
+      const thr = Number(state.lowStockThreshold ?? 5);
+      const grandTotalQty = combinedItems.reduce((s, ci) => s + ci.qty, 0);
+      const grandTotalLeft = combinedItems.reduce((s, ci) => s + ci.rem, 0);
+      const grandTotalSold = Math.max(0, grandTotalQty - grandTotalLeft);
+      const soldTopEl = document.getElementById('combinedTotalSold');
+      if (soldTopEl) soldTopEl.textContent = `Sold: ${grandTotalSold} pcs`;
+      const leftTopEl = document.getElementById('combinedTotalLeft');
+      if (leftTopEl) leftTopEl.textContent = `Left: ${grandTotalLeft} pcs`;
+      const badgeEl = document.getElementById('combinedStockBadge');
+      if (badgeEl) badgeEl.textContent = `${combinedItems.length} item${combinedItems.length === 1 ? '' : 's'}`;
+      const combListEl = document.getElementById('combinedStockList');
+      if (combListEl) {
+        combListEl.innerHTML = combinedItems.length === 0
+          ? `<p class="text-xs text-slate-400 py-2">No stock items added yet.</p>`
+          : combinedItems.map(ci => {
+            const avgLanded = ci.qty > 0 ? ci.totalLandedCost / ci.qty : 0;
+            const soldCount = Math.max(0, ci.qty - ci.rem);
+            const sellLabel = ci.minSell === Infinity
+              ? '—'
+              : (ci.minSell === ci.maxSell ? fmtSmartINR(ci.minSell) : `${fmtSmartINR(ci.minSell)}–${fmtSmartINR(ci.maxSell)}`);
+            const statusBadge = ci.rem === 0
+              ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Sold Out</span>`
+              : (ci.rem <= thr ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Low Stock</span>` : '');
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <p class="font-bold text-slate-900 truncate">${ci.name}</p>
+                    <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">${ci.category}</span>
+                    ${statusBadge}
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-0.5">${ci.batchCount} batch${ci.batchCount === 1 ? '' : 'es'} • Sold: ${soldCount} • Sell: ${sellLabel} • Avg landed: ${fmtINR(avgLanded, 2)}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-50 border ${ci.rem <= thr ? 'border-amber-300 text-amber-800' : 'border-slate-200 text-slate-900'} font-bold shrink-0">${ci.rem} / ${ci.qty}</span>
+              </div>
+            `;
+          }).join('');
+      }
 
       document.getElementById('batchesList').innerHTML = state.batches.map(b => {
         const totalQty = (b.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0);
@@ -2741,7 +2948,10 @@
               <div class="text-right">
                 <p class="text-sm font-bold text-slate-900">${fmtSmartINR(b.totalCost)}</p>
                 <p class="text-xs font-semibold text-emerald-600">${remQty} / ${totalQty} pcs left</p>
-                <button type="button" data-edit-batch="${b.id}" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 mt-0.5">Edit Stock</button>
+                <div class="flex items-center justify-end gap-2.5 mt-0.5">
+                  <button type="button" data-edit-batch="${b.id}" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">Edit Stock</button>
+                  <button type="button" data-delete-batch="${b.id}" class="text-[11px] font-semibold text-rose-600 hover:text-rose-800">Delete</button>
+                </div>
               </div>
             </div>
 
@@ -2864,7 +3074,7 @@
       });
       document.querySelectorAll('[data-open-modal="return"]').forEach(el => el.classList.toggle('hidden', !canReturn));
       document.querySelectorAll('[data-open-modal="expense"]').forEach(el => el.classList.toggle('hidden', !canExpense));
-      document.querySelectorAll('[data-open-modal="batch"], [data-open-modal="asset"], [data-edit-batch]').forEach(el => el.classList.toggle('hidden', !canManageStock));
+      document.querySelectorAll('[data-open-modal="batch"], [data-open-modal="asset"], [data-edit-batch], [data-delete-batch], #btnOpenItemMaster').forEach(el => el.classList.toggle('hidden', !canManageStock));
       document.querySelectorAll('[data-open-modal="dayclose"]').forEach(el => el.classList.toggle('hidden', !canDayClose));
 
       renderStaffList();
@@ -2951,7 +3161,7 @@
 
     // Modal helpers
     function closeAllModals() {
-      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal', 'assetModal', 'recoverAssetModal', 'expenseModal', 'staffModal', 'issueStockModal', 'settleIssueModal'].forEach(id => {
+      ['quickActionModal', 'saleModal', 'returnModal', 'batchModal', 'reportModal', 'confirmModal', 'kpiDetailModal', 'editEntryModal', 'dayCloseModal', 'assetModal', 'recoverAssetModal', 'expenseModal', 'staffModal', 'issueStockModal', 'settleIssueModal', 'itemMasterModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -4038,8 +4248,14 @@
       if (itemData && itemData.id) row.dataset.itemId = itemData.id;
       const nameSpan = isEdit ? 'col-span-3' : 'col-span-4';
       const sellSpan = isEdit ? 'col-span-2' : 'col-span-3';
+      const selName = itemData ? (itemData.name || '') : '';
       row.innerHTML = `
-        <input type="text" placeholder="Item name" value="${itemData ? (itemData.name || '').replace(/"/g, '&quot;') : ''}" class="bi-name ${nameSpan} rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white" required />
+        <div class="${nameSpan} space-y-1">
+          <select class="bi-name w-full rounded-lg border border-slate-200 px-1.5 py-1.5 text-xs bg-white" required>
+            ${buildMasterSelectOptions(selName)}
+          </select>
+          <input type="text" placeholder="New item name" class="bi-new-name hidden w-full rounded-lg border border-indigo-300 px-2 py-1 text-xs bg-white" />
+        </div>
         <input type="number" min="1" placeholder="Qty" value="${itemData ? itemData.qty : ''}" class="bi-qty col-span-2 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white" required />
         ${isEdit ? `<input type="number" min="0" placeholder="Left" title="Remaining pieces" value="${itemData ? itemData.remainingQty : ''}" class="bi-rem col-span-2 rounded-lg border border-indigo-200 px-2 py-1.5 text-xs bg-indigo-50/40 font-semibold" required />` : ''}
         <input type="number" min="0" step="0.01" placeholder="Buy" value="${itemData ? itemData.buyPrice : ''}" class="bi-buy col-span-2 rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white" required />
@@ -4047,6 +4263,19 @@
         <button type="button" class="remove-bi col-span-1 text-slate-400 hover:text-rose-600 font-bold">×</button>
       `;
       container.appendChild(row);
+      const selEl = row.querySelector('.bi-name');
+      const newInp = row.querySelector('.bi-new-name');
+      if (selName) selEl.value = selName;
+      selEl.addEventListener('change', () => {
+        if (selEl.value === '__new__') {
+          newInp.classList.remove('hidden');
+          newInp.required = true;
+          newInp.focus();
+        } else {
+          newInp.classList.add('hidden');
+          newInp.required = false;
+        }
+      });
       row.querySelectorAll('input').forEach(inp => inp.addEventListener('input', recalcBatchPreview));
       row.querySelector('.remove-bi').addEventListener('click', () => {
         row.remove();
@@ -4072,6 +4301,17 @@
       ['batchGst', 'batchDelivery', 'batchExtra'].forEach(id => {
         document.getElementById(id).value = '0';
       });
+      const singleSel = document.getElementById('batchSingleItemSelect');
+      if (singleSel) {
+        singleSel.innerHTML = buildMasterSelectOptions('');
+        singleSel.value = '';
+      }
+      const singleNewInp = document.getElementById('batchSingleNewName');
+      if (singleNewInp) {
+        singleNewInp.value = '';
+        singleNewInp.classList.add('hidden');
+        singleNewInp.required = false;
+      }
       recalcBatchPreview();
     }
 
@@ -4094,6 +4334,17 @@
       if (b.items && b.items.length > 0) {
         b.items.forEach(it => addBatchItemRow(it));
       } else {
+        const singleSel = document.getElementById('batchSingleItemSelect');
+        if (singleSel) {
+          singleSel.innerHTML = buildMasterSelectOptions('');
+          singleSel.value = '';
+        }
+        const singleNewInp = document.getElementById('batchSingleNewName');
+        if (singleNewInp) {
+          singleNewInp.value = '';
+          singleNewInp.classList.add('hidden');
+          singleNewInp.required = false;
+        }
         document.getElementById('batchSingleFields').classList.remove('hidden');
       }
       recalcBatchPreview();
@@ -4101,10 +4352,163 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function deleteStockBatch(batchId) {
+      const b = state.batches.find(x => x.id === batchId);
+      if (!b) return;
+      const totalQty = (b.items || []).reduce((s, it) => s + (Number(it.qty) || 0), 0);
+      const linkedEntries = (state.entries || []).filter(ent => ent.batchId === batchId).length;
+      const openIssues = (state.partnerIssues || []).filter(iss => iss.batchId === batchId && iss.status === 'open').length;
+      let msg = `Delete "${b.name}" (${totalQty} pcs, ${fmtSmartINR(b.totalCost)})?`;
+      if (linkedEntries > 0 || openIssues > 0) {
+        msg += ` Note: ${linkedEntries} linked receipt(s) and ${openIssues} open partner issue(s) will keep their records.`;
+      }
+      askConfirm('Delete Stock Batch?', msg, () => {
+        state.batches = state.batches.filter(x => x.id !== batchId);
+        saveState();
+        renderAll();
+        closeAllModals();
+        showToast(`Deleted ${b.name}`);
+      });
+    }
+
     document.getElementById('batchesList').addEventListener('click', e => {
-      const btn = e.target.closest('[data-edit-batch]');
-      if (!btn) return;
-      openEditBatchModal(btn.dataset.editBatch);
+      const editBtn = e.target.closest('[data-edit-batch]');
+      if (editBtn) {
+        openEditBatchModal(editBtn.dataset.editBatch);
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-batch]');
+      if (delBtn) {
+        deleteStockBatch(delBtn.dataset.deleteBatch);
+      }
+    });
+
+    function renderItemMasterList() {
+      ensureItemMasterSeeded();
+      const listEl = document.getElementById('itemMasterList');
+      if (!listEl) return;
+      const sorted = [...state.itemMaster].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+      listEl.innerHTML = sorted.length === 0
+        ? `<p class="text-xs text-slate-400 py-3 text-center">No items in masterlist yet.</p>`
+        : sorted.map(it => `
+          <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 truncate">${it.name}</p>
+              <p class="text-[11px] text-slate-500">${it.category || 'General'}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-edit-master="${it.id}" class="text-indigo-600 hover:text-indigo-800 font-semibold">Edit</button>
+              <button type="button" data-delete-master="${it.id}" class="text-slate-400 hover:text-rose-600">Delete</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function resetItemMasterForm() {
+      document.getElementById('masterItemEditId').value = '';
+      document.getElementById('masterItemName').value = '';
+      document.getElementById('masterItemCategory').value = '';
+      document.getElementById('btnSaveMasterItem').textContent = 'Add to Masterlist';
+      document.getElementById('btnCancelMasterEdit').classList.add('hidden');
+    }
+
+    document.getElementById('btnOpenItemMaster').addEventListener('click', () => {
+      closeAllModals();
+      resetItemMasterForm();
+      renderItemMasterList();
+      document.getElementById('itemMasterModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btnCancelMasterEdit').addEventListener('click', resetItemMasterForm);
+
+    document.getElementById('itemMasterForm').addEventListener('submit', e => {
+      e.preventDefault();
+      ensureItemMasterSeeded();
+      const editId = document.getElementById('masterItemEditId').value;
+      const name = document.getElementById('masterItemName').value.trim();
+      const category = document.getElementById('masterItemCategory').value.trim() || 'General';
+      if (!name) return;
+
+      const syncMasterToRecords = (masterId, oldName, newName, newCategory) => {
+        const oldKey = (oldName || '').trim().toLowerCase();
+        (state.batches || []).forEach(b => {
+          let touched = false;
+          (b.items || []).forEach(it => {
+            const matches = (masterId && it.masterItemId === masterId) || (oldKey && (it.name || '').trim().toLowerCase() === oldKey);
+            if (matches) {
+              if (masterId) it.masterItemId = masterId;
+              it.name = newName;
+              it.category = newCategory;
+              touched = true;
+            }
+          });
+          if (touched && (b.items || []).length > 0 && b.items.every(it => (it.category || b.category) === newCategory)) {
+            b.category = newCategory;
+          }
+        });
+        (state.entries || []).forEach(ent => {
+          if (oldKey && (ent.itemName || '').trim().toLowerCase() === oldKey) {
+            ent.itemName = newName;
+          }
+        });
+        (state.partnerIssues || []).forEach(iss => {
+          (iss.items || []).forEach(it => {
+            if (oldKey && (it.itemName || '').trim().toLowerCase() === oldKey) {
+              it.itemName = newName;
+            }
+          });
+        });
+      };
+
+      if (editId) {
+        const idx = state.itemMaster.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          const oldName = state.itemMaster[idx].name || '';
+          state.itemMaster[idx] = { ...state.itemMaster[idx], name, category };
+          syncMasterToRecords(editId, oldName, name, category);
+        }
+        showToast(`Updated ${name} across stock & history`);
+      } else {
+        const dup = state.itemMaster.find(x => (x.name || '').trim().toLowerCase() === name.toLowerCase());
+        if (dup) {
+          dup.category = category;
+          syncMasterToRecords(dup.id, dup.name, dup.name, category);
+          showToast(`Updated ${name} category`);
+        } else {
+          state.itemMaster.push({
+            id: 'mi-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name, category
+          });
+          showToast(`Added ${name} to masterlist`);
+        }
+      }
+      saveState();
+      resetItemMasterForm();
+      renderItemMasterList();
+      renderAll();
+    });
+
+    document.getElementById('itemMasterList').addEventListener('click', e => {
+      const editBtn = e.target.closest('[data-edit-master]');
+      if (editBtn) {
+        const it = (state.itemMaster || []).find(x => x.id === editBtn.dataset.editMaster);
+        if (!it) return;
+        document.getElementById('masterItemEditId').value = it.id;
+        document.getElementById('masterItemName').value = it.name || '';
+        document.getElementById('masterItemCategory').value = it.category || 'General';
+        document.getElementById('btnSaveMasterItem').textContent = 'Save Changes';
+        document.getElementById('btnCancelMasterEdit').classList.remove('hidden');
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-master]');
+      if (delBtn) {
+        const id = delBtn.dataset.deleteMaster;
+        state.itemMaster = (state.itemMaster || []).filter(x => x.id !== id);
+        saveState();
+        renderItemMasterList();
+        showToast('Removed from masterlist');
+      }
     });
 
     document.getElementById('btnAddBatchItem').addEventListener('click', () => {
@@ -4158,6 +4562,20 @@
       document.getElementById(id).addEventListener('input', recalcBatchPreview);
     });
 
+    document.getElementById('batchSingleItemSelect')?.addEventListener('change', e => {
+      const newInp = document.getElementById('batchSingleNewName');
+      if (!newInp) return;
+      if (e.target.value === '__new__') {
+        newInp.classList.remove('hidden');
+        newInp.required = true;
+        newInp.focus();
+      } else {
+        newInp.classList.add('hidden');
+        newInp.required = false;
+        newInp.value = '';
+      }
+    });
+
     document.getElementById('batchForm').addEventListener('submit', e => {
       e.preventDefault();
       const editId = document.getElementById('batchEditId').value;
@@ -4178,9 +4596,15 @@
           const q = Number(r.querySelector('.bi-qty').value) || 0;
           const remInp = r.querySelector('.bi-rem');
           const rem = remInp ? Math.min(q, Math.max(0, Number(remInp.value) || 0)) : q;
+          const selVal = r.querySelector('.bi-name').value;
+          const newVal = (r.querySelector('.bi-new-name')?.value || '').trim();
+          const finalName = selVal === '__new__' ? (newVal || `Item ${idx + 1}`) : (selVal.trim() || `Item ${idx + 1}`);
+          const masterObj = finalName ? upsertMasterItem(finalName, category) : null;
           return {
             id: r.dataset.itemId || ('item-' + Date.now() + '-' + idx),
-            name: r.querySelector('.bi-name').value.trim() || `Item ${idx + 1}`,
+            masterItemId: masterObj ? masterObj.id : null,
+            category: masterObj ? masterObj.category : category,
+            name: masterObj ? masterObj.name : finalName,
             qty: q,
             remainingQty: rem,
             buyPrice: Number(r.querySelector('.bi-buy').value) || 0,
@@ -4194,9 +4618,18 @@
         const buyPrice = Number(document.getElementById('batchBuy').value) || (baseCost / qty);
         const sellPrice = Number(document.getElementById('batchSell').value) || 0;
         if (baseCost === 0) baseCost = qty * buyPrice;
+        const singleVal = document.getElementById('batchSingleItemSelect')?.value || '';
+        const singleNewVal = (document.getElementById('batchSingleNewName')?.value || '').trim();
+        const singleName = singleVal === '__new__'
+          ? (singleNewVal || (name + ' Items'))
+          : ((singleVal && singleVal !== '__new__') ? singleVal : (name + ' Items'));
+        const shouldCreateMaster = (singleVal === '__new__' && Boolean(singleNewVal)) || (singleVal && singleVal !== '__new__');
+        const singleMaster = shouldCreateMaster ? upsertMasterItem(singleName, category) : null;
         items = [{
           id: 'item-' + Date.now(),
-          name: name + ' Items',
+          masterItemId: singleMaster ? singleMaster.id : null,
+          category: singleMaster ? singleMaster.category : category,
+          name: singleMaster ? singleMaster.name : singleName,
           qty,
           remainingQty: qty,
           buyPrice,
