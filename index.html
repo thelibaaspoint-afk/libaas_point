@@ -2125,7 +2125,7 @@
         : `Est. value: ${fmtSmartINR(m.estStockValue)}`;
 
       const threshold = Number(state.lowStockThreshold ?? 5);
-      const lowItems = getAllAvailableItems().filter(it => (Number(it.remainingQty) || 0) <= threshold);
+      const lowItems = getLowStockItems(threshold);
       const alertBanner = document.getElementById('lowStockAlertBanner');
       if (alertBanner) {
         if (lowItems.length > 0) {
@@ -2978,9 +2978,13 @@
                 const itProfit = (Number(it.sellPrice) || 0) - (Number(it.landedCost) || 0);
                 const rem = Number(it.remainingQty) || 0;
                 const thr = Number(state.lowStockThreshold ?? 5);
+                const itNm = (it.name || '').trim() || 'Unnamed Item';
+                const itMaster = (state.itemMaster || []).find(x => (it.masterItemId && x.id === it.masterItemId) || (x.name || '').trim().toLowerCase() === itNm.toLowerCase());
+                const itKey = itMaster ? ('id:' + itMaster.id) : ('name:' + itNm.toLowerCase());
+                const combinedRem = combinedMap[itKey] ? combinedMap[itKey].rem : rem;
                 const stockBadge = rem === 0
                   ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">Sold Out</span>`
-                  : (rem <= thr ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Low Stock</span>` : '');
+                  : (combinedRem <= thr ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Low Stock</span>` : '');
                 return `
                   <div class="flex items-center justify-between gap-2 text-xs bg-slate-50/70 rounded-xl px-3 py-2">
                     <div>
@@ -3359,6 +3363,37 @@
         });
       });
       return list;
+    }
+
+    function getCombinedStockItems() {
+      ensureItemMasterSeeded();
+      const map = {};
+      (state.batches || []).forEach(b => {
+        const batchCat = b.category || 'General';
+        (b.items || []).forEach(it => {
+          const nm = (it.name || '').trim() || 'Unnamed Item';
+          const master = (state.itemMaster || []).find(x => (it.masterItemId && x.id === it.masterItemId) || (x.name || '').trim().toLowerCase() === nm.toLowerCase());
+          const key = master ? ('id:' + master.id) : ('name:' + nm.toLowerCase());
+          if (!map[key]) {
+            map[key] = {
+              key,
+              masterItemId: master ? master.id : (it.masterItemId || null),
+              name: master ? master.name : nm,
+              category: master ? (master.category || batchCat) : (it.category || batchCat),
+              qty: 0,
+              remainingQty: 0
+            };
+          }
+          map[key].qty += Number(it.qty) || 0;
+          map[key].remainingQty += Number(it.remainingQty) || 0;
+        });
+      });
+      return Object.values(map);
+    }
+
+    function getLowStockItems(threshold) {
+      const thr = Number(threshold ?? state.lowStockThreshold ?? 5);
+      return getCombinedStockItems().filter(ci => (Number(ci.remainingQty) || 0) <= thr);
     }
 
     // QUICK-TAP POS SALE SHEET LOGIC (Concept A)
@@ -4853,7 +4888,7 @@
       const dayDcCount = dayEntries.filter(e => e.fromDayClose || (e.title && e.title.startsWith('Day Close'))).length;
 
       const thr = Number(state.lowStockThreshold ?? 5);
-      const lowItems = getAllAvailableItems().filter(it => (Number(it.remainingQty) || 0) <= thr);
+      const lowItems = getLowStockItems(thr);
 
       const lines = [
         `*LIBAAS Daily Business Report (${date})*`,
